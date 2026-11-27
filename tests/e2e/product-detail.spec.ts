@@ -38,6 +38,18 @@ test("wallpaper installations show charges and both videos and retain the school
   await expect(pricing).toContainText("More than 5 km from Walton Road, within Lahore");
   await expect(pricing).toContainText("installation labour plus round-trip transport fare");
 
+  const reviews = page.getByRole("region", { name: "Customer video reviews" });
+  await expect(reviews.locator("video")).toHaveCount(2);
+  for (const video of await reviews.locator("video").all()) {
+    await expect(video).toHaveAttribute("preload", "none");
+    await expect(video).toHaveAttribute("poster", /customer-review-.*\.jpg$/);
+    await expect(video).toHaveJSProperty("controls", true);
+    const response = await page.request.get(await video.getAttribute("src") as string);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toContain("video/mp4");
+  }
+  await expect(reviews).toContainText("Striped wallpaper");
+  await expect(reviews).toContainText("Marble wallpaper");
   const gallery = page.getByRole("region", { name: "Customer installation videos" });
   const videos = gallery.locator("video");
   await expect(videos).toHaveCount(2);

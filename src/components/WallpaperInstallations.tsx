@@ -5,6 +5,11 @@ const customerVideos = [
   "/videos/wallpaper-installations/customer-installation-02.mp4",
 ];
 
+const customerReviews = [
+  { file: "customer-review-striped", label: "Striped wallpaper" },
+  { file: "customer-review-marble", label: "Marble wallpaper" },
+];
+
 export function hasWallpaperInstallations(product: Product) {
   const name = `${product.display_name || ""} ${product.id}`;
   return (
@@ -46,6 +51,35 @@ export function WallpaperInstallations() {
             <strong>Outside Lahore.</strong> Pay installation labour plus round-trip transport fare.
           </li>
         </ul>
+      </section>
+      <section className="dm-section" aria-labelledby="wallpaper-customer-reviews">
+        <h2 id="wallpaper-customer-reviews" className="font-display text-xl font-semibold">
+          Customer video reviews
+        </h2>
+        <p className="mt-3 text-sm text-brand-ink-soft">
+          Wallpaper in our customers’ homes. Tap a video to watch with sound.
+          Designs shown may differ from the selected product.
+        </p>
+        <div className="mx-auto my-6 grid max-w-[600px] gap-6 sm:grid-cols-2">
+          {customerReviews.map(({ file, label }) => (
+            <figure key={file} className="m-0">
+              <video
+                src={`/videos/wallpaper-installations/${file}.mp4`}
+                poster={`/videos/wallpaper-installations/${file}.jpg`}
+                aria-label={`${label} customer video review`}
+                controls
+                playsInline
+                preload="none"
+                className="mx-auto block aspect-[9/16] w-full max-w-[36.5svh] bg-brand-ink object-contain"
+              >
+                <a href={`/videos/wallpaper-installations/${file}.mp4`}>
+                  Watch {label.toLowerCase()} customer review
+                </a>
+              </video>
+              <figcaption className="mt-3 text-center text-sm font-medium">{label}</figcaption>
+            </figure>
+          ))}
+        </div>
       </section>
       <section className="dm-section" aria-labelledby="wallpaper-customer-videos">
         <h2 id="wallpaper-customer-videos" className="font-display text-xl font-semibold">
