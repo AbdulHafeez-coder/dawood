@@ -1,8 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { CategoryArtwork, collectionPreview, useCollection } from "@/components/CategoryLanding";
+import { collectionPreview, useCollection } from "@/components/CategoryLanding";
 import { ProductCard } from "@/components/ProductCard";
 import { taxonomyGroups } from "@/lib/category-taxonomy.js";
 import type { Product } from "@/lib/shop";
+
+const bannerCopy: Record<string, string> = {
+  Sheets: "Wallpaper & table coverings",
+  Towels: "Soft towels for bath and home",
+  Crockery: "Dinnerware, cups & serving pieces",
+  Household: "Storage, organizers & everyday essentials",
+  Electronics: "Electric kettles, choppers & mixers",
+};
 
 export function HomeCollections({
   isFav,
@@ -43,18 +51,25 @@ export function HomeCollections({
               className="dm-section dm-home-collection"
               aria-labelledby={`heading-${key}`}
             >
-              <div className="dm-home-collection-heading">
-                <div>
+              <div className="dm-home-collection-banner" data-category={key}>
+                <div className="dm-home-banner-copy">
                   <h2 id={`heading-${key}`}>{name}</h2>
-                  <Link
-                    to="/category/$category"
-                    params={{ category: key }}
-                    aria-label={`View all ${name}`}
-                  >
-                    View all
+                  <p>{bannerCopy[name]}</p>
+                  <Link to="/category/$category" params={{ category: key }}>
+                    Shop {name}
                   </Link>
                 </div>
-                <CategoryArtwork name={name} eager={index === 0} />
+                <div className="dm-home-banner-art">
+                  <img
+                    src={`/images/storefront/banners/promo-${key}.webp`}
+                    alt=""
+                    width={1260}
+                    height={840}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    decoding="async"
+                  />
+                </div>
               </div>
               {loading ? (
                 <div

@@ -3,6 +3,7 @@ type CatalogProduct = Pick<Product, "id" | "name" | "category"> & Partial<Produc
 type Subcategory = { name: string; matches: (product: CatalogProduct) => boolean };
 export const CATEGORY_TAXONOMY_VERSION: string;
 export const taxonomyGroups: { name: string; image: string; subcategories: Subcategory[] }[];
+export const crockeryBrowseGroups: { name: string; types: string[] }[];
 export function productPlacement(
   product: CatalogProduct,
 ): { group: string; subcategory: string } | undefined;

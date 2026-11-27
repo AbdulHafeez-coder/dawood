@@ -13,7 +13,12 @@ import {
   Archive,
   House,
 } from "lucide-react";
-import { findTaxonomy, taxonomyGroups, productPlacement } from "@/lib/category-taxonomy.js";
+import {
+  crockeryBrowseGroups,
+  findTaxonomy,
+  taxonomyGroups,
+  productPlacement,
+} from "@/lib/category-taxonomy.js";
 import { publicProducts } from "@/lib/product-queries";
 import { supabase } from "@/lib/supabase";
 import { rowToProduct, type Product } from "@/lib/shop";
@@ -208,6 +213,8 @@ const subcategoryIcons: Record<string, typeof Utensils> = {
   Glasses: GlassWater,
   "Jugs & Water Sets": GlassWater,
   "Serving & Storage": CookingPot,
+  "Serving Dishes": CookingPot,
+  "Jars & Food Storage": Container,
   "Kitchen Tools": Wrench,
   "Plastic Kitchen Items": Container,
   "Cleaning Items": Brush,
@@ -251,6 +258,18 @@ export function CategoryLanding({
       preview: matching.find((p) => p.img && p.in_stock !== false) || matching.find((p) => p.img),
     };
   });
+  const browseGroups =
+    name === "Crockery"
+      ? crockeryBrowseGroups.map((group) => ({
+          name: group.name,
+          categories: group.types.flatMap((type) =>
+            categories.filter(
+              (item) =>
+                item.name === type && (loading || item.products.length > 0 || item.name === sub),
+            ),
+          ),
+        }))
+      : [{ name: "", categories }];
   return (
     <div className="dm-collection">
       <nav className="dm-collection-nav dm-section" aria-label="Collections">
@@ -285,39 +304,49 @@ export function CategoryLanding({
             View all <ArrowRight size={16} />
           </a>
         </div>
-        <nav className="dm-subcategory-links" aria-label={`${name} subcategories`}>
-          {categories.map((s) => (
-            <a
-              key={s.name}
-              className="dm-subcategory-link"
-              href={`/category/${name.toLowerCase()}?sub=${encodeURIComponent(s.name)}#shop`}
-              aria-current={sub === s.name ? "true" : undefined}
-              onClick={(e) => {
-                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  onSubcategory(s.name);
-                }
-              }}
-            >
-              {s.preview || images[`${name} / ${s.name}`] ? (
-                <StoreImage
-                  className="dm-subcategory-cover"
-                  src={images[`${name} / ${s.name}`] || s.preview!.img}
-                  alt={s.name}
-                  loading="lazy"
-                  sizes="(max-width: 600px) 88px, 120px"
-                />
-              ) : (
-                <EmptyCategoryImage name={s.name} loading={loading} />
-              )}
-              <div className="dm-subcategory-copy">
-                <h3>{s.name}</h3>
-                <p className="dm-subcategory-count">
-                  {loading ? "Loading…" : `${s.products.length} products`}
-                </p>
-              </div>
-            </a>
-          ))}
+        <nav aria-label={`${name} subcategories`} className="dm-subcategory-groups">
+          {browseGroups.map(
+            (group) =>
+              group.categories.length > 0 && (
+                <div key={group.name}>
+                  {group.name && <h3 className="dm-subcategory-group-title">{group.name}</h3>}
+                  <div className="dm-subcategory-links">
+                    {group.categories.map((s) => (
+                      <a
+                        key={s.name}
+                        className="dm-subcategory-link"
+                        href={`/category/${name.toLowerCase()}?sub=${encodeURIComponent(s.name)}#shop`}
+                        aria-current={sub === s.name ? "true" : undefined}
+                        onClick={(e) => {
+                          if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+                            e.preventDefault();
+                            onSubcategory(s.name);
+                          }
+                        }}
+                      >
+                        {s.preview || images[`${name} / ${s.name}`] ? (
+                          <StoreImage
+                            className="dm-subcategory-cover"
+                            src={images[`${name} / ${s.name}`] || s.preview!.img}
+                            alt={s.name}
+                            loading="lazy"
+                            sizes="(max-width: 600px) 88px, 120px"
+                          />
+                        ) : (
+                          <EmptyCategoryImage name={s.name} loading={loading} />
+                        )}
+                        <div className="dm-subcategory-copy">
+                          <span className="dm-subcategory-name">{s.name}</span>
+                          <p className="dm-subcategory-count">
+                            {loading ? "Loading…" : `${s.products.length} products`}
+                          </p>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ),
+          )}
         </nav>
       </section>
     </div>

@@ -69,6 +69,22 @@ const assigned = (group, names) =>
       return placement?.group === group && placement.subcategory === name;
     },
   }));
+
+export const crockeryBrowseGroups = [
+  {
+    name: "Tableware & Drinkware",
+    types: ["Dinner Sets", "Cups & Mugs", "Glasses", "Jugs & Water Sets", "Serving Dishes"],
+  },
+  { name: "Kitchen Items", types: ["Kitchen Tools", "Jars & Food Storage"] },
+  {
+    name: "Household & Everyday Essentials",
+    types: ["Cleaning Items", "Plastic Kitchen Items", "Decorative Vases"],
+  },
+];
+const isFoodStorage = (p) => /\b(?:jars?|containers?|air[- ]?tight|food storage)\b/i.test(p.name);
+const isVase = (p) => /\bvases?\b/i.test(p.name);
+const [{ matches: isServingOrStorage }] = assigned("Crockery", ["Serving & Storage"]);
+
 export const taxonomyGroups = [
   {
     name: "Sheets",
@@ -115,16 +131,24 @@ export const taxonomyGroups = [
   {
     name: "Crockery",
     image: "crockery",
-    subcategories: assigned("Crockery", [
-      "Dinner Sets",
-      "Cups & Mugs",
-      "Glasses",
-      "Jugs & Water Sets",
-      "Serving & Storage",
-      "Kitchen Tools",
-      "Plastic Kitchen Items",
-      "Cleaning Items",
-    ]),
+    subcategories: [
+      ...assigned("Crockery", [
+        "Dinner Sets",
+        "Cups & Mugs",
+        "Glasses",
+        "Jugs & Water Sets",
+        "Serving & Storage",
+        "Kitchen Tools",
+        "Plastic Kitchen Items",
+        "Cleaning Items",
+      ]),
+      {
+        name: "Serving Dishes",
+        matches: (p) => isServingOrStorage(p) && !isFoodStorage(p) && !isVase(p),
+      },
+      { name: "Jars & Food Storage", matches: (p) => isServingOrStorage(p) && isFoodStorage(p) },
+      { name: "Decorative Vases", matches: (p) => isServingOrStorage(p) && isVase(p) },
+    ],
   },
   {
     name: "Household",
