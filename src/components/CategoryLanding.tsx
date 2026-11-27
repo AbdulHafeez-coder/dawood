@@ -13,7 +13,7 @@ import {
   Archive,
   House,
 } from "lucide-react";
-import { taxonomyGroups, productPlacement } from "@/lib/category-taxonomy.js";
+import { findTaxonomy, taxonomyGroups, productPlacement } from "@/lib/category-taxonomy.js";
 import { publicProducts } from "@/lib/product-queries";
 import { supabase } from "@/lib/supabase";
 import { rowToProduct, type Product } from "@/lib/shop";
@@ -37,6 +37,10 @@ export const collections: Record<string, { title: string; intro: string }> = {
   Household: {
     title: "Make everyday feel effortless.",
     intro: "Practical kitchen helpers, useful storage and thoughtful essentials for your home.",
+  },
+  Electronics: {
+    title: "Electronics",
+    intro: "Electric kettles, juicers, choppers and mixers for everyday kitchen tasks.",
   },
 };
 const positions: Record<string, number> = { Sheets: 0, Towels: 1, Crockery: 2, Household: 3 };
@@ -67,10 +71,13 @@ function useCategoryImages() {
 }
 export function CategoryArtwork({ name, eager = false }: { name: string; eager?: boolean }) {
   const images = useCategoryImages();
-  if (images[name])
+  const image =
+    images[name] ||
+    (name === "Electronics" ? "/images/storefront/gadgets-category-800.webp" : undefined);
+  if (image)
     return (
       <div className="dm-category-custom">
-        <StoreImage src={images[name]} alt={name} loading={eager ? "eager" : "lazy"} />
+        <StoreImage src={image} alt={name} loading={eager ? "eager" : "lazy"} />
       </div>
     );
   return (
@@ -104,10 +111,34 @@ function belongs(p: Product, name: string) {
       "Daining Table Sheets",
     ].includes(p.category);
   if (name === "Towels") return p.category === "Towels";
+  if (name === "Electronics") return findTaxonomy(name)?.matches(p) ?? false;
   return productPlacement(p)?.group === name;
 }
+const collectionPreviewSize = 5;
+
+export function collectionPreview(products: Product[], name: string) {
+  const matching = products
+    .filter((p) => belongs(p, name) && (name === "Electronics" || !belongs(p, "Electronics")))
+    .sort((a, b) => Number(a.in_stock === false) - Number(b.in_stock === false));
+  const seenImages = new Set<string>();
+  const distinctImages = new Set<Product>();
+  for (const product of matching) {
+    if (!product.img || seenImages.has(product.img)) continue;
+    seenImages.add(product.img);
+    distinctImages.add(product);
+  }
+  return matching
+    .sort(
+      (a, b) =>
+        Number(a.in_stock === false) - Number(b.in_stock === false) ||
+        Number(distinctImages.has(b)) - Number(distinctImages.has(a)),
+    )
+    .slice(0, collectionPreviewSize);
+}
+
 // Full active catalog pagination avoids losing matching products after the first API page.
-export function useCollection(name?: string) {
+export function useCollection(name?: string, preview = false) {
+  const scope = preview ? "home" : name;
   const [state, setState] = useState<{
     name?: string;
     products: Product[];
@@ -116,11 +147,11 @@ export function useCollection(name?: string) {
   }>({ products: [], loading: true, error: "" });
   const [revision, retry] = useState(0);
   useEffect(() => {
-    if (!name || !collections[name]) return;
+    if (!scope || (!preview && !collections[scope])) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
     let active = true;
-    setState({ name, products: [], loading: true, error: "" });
+    setState({ name: scope, products: [], loading: true, error: "" });
     void (async () => {
       try {
         const products: Product[] = [];
@@ -134,15 +165,24 @@ export function useCollection(name?: string) {
           products.push(
             ...(data || [])
               .map(rowToProduct)
-              .filter((p) => p.is_active === true && belongs(p, name)),
+              .filter((p) => p.is_active === true && (preview || belongs(p, scope))),
           );
           if (!data || data.length < 100) break;
+          if (
+            preview &&
+            taxonomyGroups.every(
+              (group) =>
+                collectionPreview(products, group.name).filter((p) => p.in_stock !== false)
+                  .length === collectionPreviewSize,
+            )
+          )
+            break;
         }
-        if (active) setState({ name, products, loading: false, error: "" });
+        if (active) setState({ name: scope, products, loading: false, error: "" });
       } catch {
         if (active)
           setState({
-            name,
+            name: scope,
             products: [],
             loading: false,
             error: "Unable to load this collection. Please retry.",
@@ -156,9 +196,9 @@ export function useCollection(name?: string) {
       controller.abort();
       clearTimeout(timeout);
     };
-  }, [name, revision]);
+  }, [scope, preview, revision]);
   return {
-    ...(state.name === name ? state : { products: [], loading: true, error: "" }),
+    ...(state.name === scope ? state : { products: [], loading: true, error: "" }),
     refetch: () => retry((n) => n + 1),
   };
 }
@@ -230,7 +270,9 @@ export function CategoryLanding({
           <p className="dm-eyebrow">EVERYDAY HOME ESSENTIALS</p>
           <h1>{name}</h1>
           <p>{collections[name].intro}</p>
-          <a href="#shop">Explore collection <ArrowRight size={16} /></a>
+          <a href="#shop">
+            Explore collection <ArrowRight size={16} />
+          </a>
         </div>
         <CategoryArtwork name={name} eager />
       </section>
@@ -269,9 +311,7 @@ export function CategoryLanding({
                 <EmptyCategoryImage name={s.name} loading={loading} />
               )}
               <div className="dm-subcategory-copy">
-                <h3>
-                  {s.name}
-                </h3>
+                <h3>{s.name}</h3>
                 <p className="dm-subcategory-count">
                   {loading ? "Loading…" : `${s.products.length} products`}
                 </p>

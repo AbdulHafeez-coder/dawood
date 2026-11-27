@@ -1,7 +1,17 @@
 import { assertPurchasable } from "@/lib/product-availability";
 import { supabase } from "@/lib/supabase";
 import { useState } from "react";
-import { ShoppingBag, X, Plus, Minus, Trash2, ArrowRight, Truck, Sparkles, Tag, Check } from "lucide-react";
+import {
+  ShoppingBag,
+  X,
+  Plus,
+  Minus,
+  Trash2,
+  ArrowRight,
+  Truck,
+  Tag,
+  ChevronDown,
+} from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useCart, computeShipping, useCoupon, FREE_SHIPPING_THRESHOLD } from "@/lib/shop";
@@ -27,7 +37,10 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const shipping = computeShipping(discountedSubtotal);
   const finalTotal = discountedSubtotal + shipping;
 
-  const freeShippingProgress = Math.min(100, Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD) * 100));
+  const freeShippingProgress = Math.min(
+    100,
+    Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD) * 100),
+  );
   const amountToFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - discountedSubtotal);
 
   const handleApplyCoupon = (e: React.FormEvent) => {
@@ -118,7 +131,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <SheetContent
         side="right"
-        className="dm-cart w-full sm:w-[420px] p-0 flex flex-col border-l-0 gap-0"
+        className="dm-cart flex flex-col gap-0 border-l-0 p-0"
         hideCloseButton
       >
         <SheetHeader className="sr-only">
@@ -127,49 +140,48 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         </SheetHeader>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-black/10">
-          <div className="flex items-center gap-2 text-black font-medium text-lg tracking-tight">
+        <div className="flex shrink-0 items-center justify-between border-b border-brand-line px-4 py-1 sm:px-5">
+          <div className="flex items-center gap-2 font-display text-xl font-semibold tracking-tight">
             <ShoppingBag size={20} strokeWidth={1.75} /> Your basket
-            <span className="text-black/40 text-sm">({cartCount})</span>
+            <span className="text-sm font-medium text-brand-ink-soft">({cartCount})</span>
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close cart"
-            className="text-black/60 hover:text-black transition-colors"
+            className="grid size-11 place-items-center text-brand-ink-soft hover:bg-brand-sand"
           >
             <X size={22} />
           </button>
         </div>
 
         {/* Free Shipping Progress Bar */}
-        <div className="bg-stone-50 border-b border-black/5 px-5 py-3">
-          <div className="flex items-center justify-between text-xs mb-1.5 font-medium">
-            <span className="flex items-center gap-1.5 text-stone-800">
-              <Truck size={14} className="text-emerald-700" />
-              {discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? (
-                <span className="text-emerald-700 font-bold flex items-center gap-1">
-                  <Sparkles size={13} /> You unlocked FREE Delivery!
-                </span>
-              ) : (
-                <span>
-                  Add <strong className="text-black">{formatPKR(amountToFreeShipping)}</strong> more for <strong>FREE Delivery</strong>
-                </span>
-              )}
-            </span>
-            <span className="text-stone-500 font-semibold">{freeShippingProgress}%</span>
+        {cart.length > 0 && (
+          <div className="shrink-0 border-b border-brand-line bg-brand-sand px-4 py-2 text-brand-primary sm:px-5">
+            <div className="mb-1.5 flex items-center justify-between gap-2 text-sm font-medium">
+              <span className="flex items-center gap-2">
+                <Truck size={16} className="shrink-0" />
+                {discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? (
+                  <strong>Free delivery unlocked</strong>
+                ) : (
+                  <span>
+                    <strong>{formatPKR(amountToFreeShipping)}</strong> more for free delivery
+                  </span>
+                )}
+              </span>
+              <span className="shrink-0 tabular-nums">{freeShippingProgress}%</span>
+            </div>
+            <div className="h-1 overflow-hidden bg-brand-stone">
+              <div
+                className="h-full bg-brand-primary transition-all duration-500 motion-reduce:transition-none"
+                style={{ width: `${freeShippingProgress}%` }}
+              />
+            </div>
           </div>
-          <div className="w-full bg-stone-200 rounded-full h-2 overflow-hidden">
-            <div
-              className={`h-full transition-all duration-500 rounded-full ${
-                discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? "bg-emerald-600" : "bg-black"
-              }`}
-              style={{ width: `${freeShippingProgress}%` }}
-            />
-          </div>
-        </div>
+        )}
 
         {/* Cart Items List */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+        <div className="dm-cart-items flex-1 overflow-y-auto px-4 sm:px-5">
           {cart.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center text-black/50 gap-3">
               <ShoppingBag size={36} strokeWidth={1.25} />
@@ -182,10 +194,12 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               </button>
             </div>
           ) : (
-            <ul className="flex flex-col gap-4">
+            <ul className="divide-y divide-brand-line">
               {cart.map((i) => (
-                <li key={i.id} className="flex gap-3">
-                  <div className={`${i.bg} w-20 h-20 rounded-xl shrink-0 overflow-hidden`}>
+                <li key={i.id} className="flex gap-2.5 py-1.5 sm:gap-3">
+                  <div
+                    className={`${i.bg} size-14 shrink-0 overflow-hidden bg-brand-sand sm:size-16`}
+                  >
                     <SafeImage
                       src={i.img}
                       alt={i.name}
@@ -193,25 +207,25 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       height={1024}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover"
+                      className="size-full object-contain"
                     />
                   </div>
                   <div className="flex-1 min-w-0 flex flex-col">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-black line-clamp-2 font-medium text-sm tracking-tight">
+                        <div className="line-clamp-2 text-base leading-5 font-medium">
                           {i.baseName ?? i.name}
                         </div>
                         {(i.variantSizeLabel || i.variantColorLabel) && (
-                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          <div className="mt-1 flex flex-wrap items-center gap-1">
                             {i.variantSizeLabel && (
-                              <span className="inline-flex items-center rounded-full border border-black/10 bg-black/[0.03] px-2 py-0.5 text-[11px] text-black/70">
+                              <span className="dm-cart-badge">
                                 {i.variantSizeLabel}
                                 {i.variantSizeNote ? ` · ${i.variantSizeNote}` : ""}
                               </span>
                             )}
                             {i.variantColorLabel && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-black/[0.03] px-2 py-0.5 text-[11px] text-black/70">
+                              <span className="dm-cart-badge">
                                 <span
                                   aria-hidden
                                   className="inline-block h-2.5 w-2.5 rounded-full border border-black/10"
@@ -223,35 +237,35 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                           </div>
                         )}
                       </div>
-                      <div className="flex flex-col items-end text-black text-sm whitespace-nowrap font-medium gap-0.5">
-                        {i.original_price && i.original_price > i.price ? (
-                          <>
-                            <span className="text-black/50 line-through text-xs font-normal">
+                      <div className="flex shrink-0 flex-col items-end whitespace-nowrap tabular-nums">
+                        <span className="text-base leading-5 font-semibold">
+                          {formatPKR(i.price * i.qty)}
+                        </span>
+                        {i.original_price && i.original_price > i.price && (
+                          <div className="flex flex-wrap items-center justify-end gap-x-1.5">
+                            <del className="text-sm leading-5 text-brand-ink-soft">
                               {formatPKR(i.original_price * i.qty)}
-                            </span>
-                            <span className="text-red-600 text-[10px] font-bold bg-red-50 px-1 py-0.5 rounded">
+                            </del>
+                            <span className="dm-cart-badge font-semibold">
                               {Math.round((1 - i.price / i.original_price) * 100)}% OFF
                             </span>
-                            <span>{formatPKR(i.price * i.qty)}</span>
-                          </>
-                        ) : (
-                          <span>{formatPKR(i.price * i.qty)}</span>
+                          </div>
                         )}
                       </div>
                     </div>
-                    <div className="mt-auto pt-2 flex items-center justify-between">
-                      <div className="inline-flex items-center border border-black/10 rounded-full h-8">
+                    <div className="mt-auto flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center border border-brand-line">
                         <button
                           onClick={() => handleQty(i, -1)}
-                          className="w-8 h-8 flex items-center justify-center text-black/70 hover:text-black transition-colors"
+                          className="grid h-9 w-10 place-items-center text-brand-ink-soft hover:bg-brand-sand"
                           aria-label="Decrease"
                         >
                           <Minus size={14} />
                         </button>
-                        <span className="w-6 text-center text-sm text-black">{i.qty}</span>
+                        <span className="min-w-6 text-center text-base tabular-nums">{i.qty}</span>
                         <button
                           onClick={() => handleQty(i, 1)}
-                          className="w-8 h-8 flex items-center justify-center text-black/70 hover:text-black transition-colors"
+                          className="grid h-9 w-10 place-items-center text-brand-ink-soft hover:bg-brand-sand"
                           aria-label="Increase"
                         >
                           <Plus size={14} />
@@ -259,7 +273,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       </div>
                       <button
                         onClick={() => handleRemove(i)}
-                        className="text-black/50 hover:text-black inline-flex items-center gap-1 text-xs transition-colors cursor-pointer"
+                        className="inline-flex min-h-9 items-center gap-1 text-sm text-brand-ink-soft hover:text-brand-primary hover:underline"
                         aria-label={`Remove ${i.name}`}
                       >
                         <Trash2 size={14} /> Remove
@@ -274,66 +288,74 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 
         {/* Promo Code & Footer Checkout */}
         {cart.length > 0 && (
-          <div className="border-t border-black/10 px-5 py-4 flex flex-col gap-3 bg-white">
-            {/* Promo Code Input */}
-            <div>
-              {activeCoupon ? (
-                <div className="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs">
-                  <div className="flex items-center gap-1.5 text-emerald-800 font-semibold">
-                    <Tag size={14} />
-                    <span>{activeCoupon.code}</span>
-                    <span className="font-normal text-emerald-600">({activeCoupon.description})</span>
+          <div className="dm-cart-footer shrink-0 border-t border-brand-line bg-brand-paper px-4 pt-1 pb-3 sm:px-5">
+            <div className="relative">
+              <details className="dm-cart-promo">
+                <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-brand-primary hover:underline">
+                  <Tag size={15} aria-hidden="true" /> Promo code
+                  <ChevronDown size={15} aria-hidden="true" />
+                </summary>
+                {activeCoupon ? (
+                  <div className="mb-2 flex items-center justify-between gap-2 border border-brand-line bg-brand-sand px-3 text-sm text-brand-primary">
+                    <div className="min-w-0 py-2">
+                      <strong>{activeCoupon.code}</strong> · {activeCoupon.description}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRemoveCoupon}
+                      className="grid size-10 shrink-0 place-items-center hover:bg-brand-stone"
+                      aria-label="Remove coupon"
+                    >
+                      <X size={14} />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleRemoveCoupon}
-                    className="text-emerald-700 hover:text-red-600 font-bold px-1.5 py-0.5 rounded cursor-pointer transition-colors"
-                    title="Remove coupon"
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                  <div className="relative flex-1">
-                    <Tag size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" />
+                ) : (
+                  <form onSubmit={handleApplyCoupon} className="mb-2 flex gap-2">
                     <input
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
                       placeholder="Promo code"
-                      className="w-full pl-8 pr-3 py-2 bg-stone-100 hover:bg-stone-150 focus:bg-white border border-black/10 rounded-xl text-xs outline-none uppercase font-semibold text-black placeholder:normal-case placeholder:font-normal placeholder:text-black/40 transition-colors"
+                      aria-label="Promo code"
+                      className="min-h-11 min-w-0 flex-1 border border-brand-line bg-brand-canvas px-3 text-base uppercase placeholder:normal-case placeholder:text-brand-ink-soft"
                     />
-                  </div>
-                  <button
-                    type="submit"
-                    className="bg-black text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-black/80 transition-colors cursor-pointer"
-                  >
-                    Apply
-                  </button>
-                </form>
-              )}
+                    <button
+                      type="submit"
+                      className="border border-brand-primary px-4 text-sm font-semibold text-brand-primary hover:bg-brand-sand"
+                    >
+                      Apply
+                    </button>
+                  </form>
+                )}
+              </details>
+              <button
+                type="button"
+                className="absolute top-0 right-0 min-h-10 text-sm font-medium text-brand-primary hover:underline"
+                onClick={onClose}
+              >
+                Continue Shopping
+              </button>
             </div>
 
             {/* Price Calculations */}
-            <div className="flex flex-col gap-1.5 pt-1">
-              <div className="flex justify-between text-sm text-black/60">
+            <div className="grid gap-0.5 tabular-nums">
+              <div className="flex justify-between gap-2 text-sm text-brand-ink-soft">
                 <span>Subtotal</span>
                 <span>{formatPKR(subtotal)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-sm text-emerald-700 font-medium">
+                <div className="flex justify-between gap-2 text-sm font-medium text-brand-primary">
                   <span className="flex items-center gap-1">
                     <Tag size={13} /> Discount ({activeCoupon?.code})
                   </span>
                   <span>-{formatPKR(discount)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-sm text-black/60">
+              <div className="flex justify-between gap-2 text-sm text-brand-ink-soft">
                 <span>Shipping</span>
                 <span>{shipping === 0 ? "Free" : formatPKR(shipping)}</span>
               </div>
-              <div className="flex justify-between text-black pt-2 border-t border-black/10 font-bold text-base">
+              <div className="mt-1 flex justify-between gap-2 border-t border-brand-line pt-1 text-lg font-bold">
                 <span>Total</span>
                 <span>{formatPKR(finalTotal)}</span>
               </div>
@@ -344,18 +366,25 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               disabled={checking}
               onClick={async () => {
                 setChecking(true);
-                try { await assertPurchasable(supabase, cart.map(p => p.baseId || p.id)); onClose(); void navigate({ to: "/checkout" }); }
-                catch (error) { toast.error(error instanceof Error ? error.message : "Unable to check availability."); }
-                finally { setChecking(false); }
+                try {
+                  await assertPurchasable(
+                    supabase,
+                    cart.map((p) => p.baseId || p.id),
+                  );
+                  onClose();
+                  void navigate({ to: "/checkout" });
+                } catch (error) {
+                  toast.error(
+                    error instanceof Error ? error.message : "Unable to check availability.",
+                  );
+                } finally {
+                  setChecking(false);
+                }
               }}
-              className="mt-1 inline-flex items-center justify-center gap-2 bg-black text-white rounded-xl h-11 text-sm font-semibold hover:bg-black/85 transition-colors cursor-pointer shadow-md"
+              className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 bg-brand-primary text-base font-semibold text-white hover:bg-brand-primary-hover disabled:cursor-wait disabled:opacity-70"
             >
               Checkout <ArrowRight size={18} />
             </button>
-            <button type="button" className="dm-continue-shopping" onClick={onClose}>Continue Shopping</button>
-            <p className="text-[11px] text-black/50 text-center">
-              Cash on Delivery (COD) · Fast WhatsApp Confirmation
-            </p>
           </div>
         )}
       </SheetContent>

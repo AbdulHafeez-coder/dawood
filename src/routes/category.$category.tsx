@@ -1,9 +1,13 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { taxonomyGroups } from "@/lib/category-taxonomy.js";
 import { Index, Route as HomeRoute } from "./index";
 export const Route = createFileRoute("/category/$category")({
   validateSearch: HomeRoute.options.validateSearch,
   beforeLoad: ({ params }) => {
-    if (!["sheets", "towels", "crockery", "household", "gadgets"].includes(params.category))
+    if (
+      params.category !== "gadgets" &&
+      !taxonomyGroups.some((group) => group.name.toLowerCase() === params.category)
+    )
       throw notFound();
   },
   component: CategoryPage,

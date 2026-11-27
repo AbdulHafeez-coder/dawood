@@ -2,6 +2,17 @@ export const CATEGORY_TAXONOMY_VERSION = "2026-11-06";
 const source = (p, category) => p.category === category;
 const named = (p, pattern) => pattern.test(p.name);
 const sheetsSource = (p) => source(p, "Home Sheets & Covers");
+const electronicsTypes = [
+  ["Kettles & Hot Water", /kettle/i],
+  ["Electric Choppers", /chopper/i],
+  ["Mixers & Frothers", /beater|frother|mixer/i],
+  ["Juicers & Blenders", /juicer|blender/i],
+];
+const isElectronics = (p) =>
+  /^(?:Electronics(?: & Gadgets)?)(?: \/ |$)/i.test(p.category) ||
+  p.category === "Household / Electric Kettles" ||
+  (/\b(?:electric|rechargeable|USB|battery|cell[- ]operated|cordless)\b/i.test(p.name) &&
+    electronicsTypes.some(([, pattern]) => pattern.test(p.name)));
 
 // Explicit admin assignments take precedence over legacy name matching.
 export function productPlacement(p) {
@@ -18,8 +29,7 @@ export function productPlacement(p) {
   if (/Cleaning Spray|Dustbins/i.test(category))
     return { group: "Household", subcategory: "Cleaning Essentials" };
   if (/Cleaning Items/i.test(category)) return { group: "Crockery", subcategory: "Cleaning Items" };
-  if (/jar|container/i.test(name))
-    return { group: "Crockery", subcategory: "Serving & Storage" };
+  if (/jar|container/i.test(name)) return { group: "Crockery", subcategory: "Serving & Storage" };
   if (/home decor|decorative|flowers|showpieces/i.test(name))
     return { group: "Household", subcategory: "Home Utility Items" };
   if (/Electronics|Watches|Decoration|Gift Set|Household/i.test(category))
@@ -128,6 +138,15 @@ export const taxonomyGroups = [
       "Other Household Items",
     ]),
   },
+  {
+    name: "Electronics",
+    image: "gadgets-category",
+    subcategories: electronicsTypes.map(([name], index) => ({
+      name,
+      matches: (p) =>
+        isElectronics(p) && electronicsTypes.findIndex(([, match]) => match.test(p.name)) === index,
+    })),
+  },
 ];
 export function findTaxonomy(value) {
   if (value === "Gadgets" || value === "House Gadgets") value = "Household";
@@ -136,6 +155,7 @@ export function findTaxonomy(value) {
       return {
         group: group.name,
         matches: (p) =>
+          (group.name === "Electronics" && isElectronics(p)) ||
           (group.name === "Sheets" && p.category === "Sheets") ||
           group.subcategories.some((s) => s.matches(p)),
       };
@@ -144,4 +164,3 @@ export function findTaxonomy(value) {
   }
 }
 export const isTaxonomyCategory = (value) => Boolean(findTaxonomy(value));
-

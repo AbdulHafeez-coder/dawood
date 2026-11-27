@@ -20,6 +20,42 @@ async function mock(page: Page) {
     await route.fulfill({json:data,headers:{'content-range':`0-2/3`}});
   });
 }
+
+for (const viewport of [{ width: 1280, height: 704 }, { width: 390, height: 660 }]) {
+  test(`cart prioritizes item rows at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await mock(page);
+    await page.addInitScript((product) => {
+      localStorage.setItem('maison-terra-cart', JSON.stringify(Array.from({ length: 6 }, (_, index) => {
+        const id = `basket-item-${index}`;
+        return { id, qty: 1, snapshot: { ...product, id, name: `Cotton Bath Towel - Large ${index + 1}`, original_price: 1250 } };
+      })));
+    }, products[0]);
+    await page.goto('/');
+    const productCard = page.locator('.dm-product').filter({ hasText: 'Test Cotton Towel' }).first();
+    const buy = productCard.getByRole('button', { name: 'Buy Now', exact: true });
+    await expect(buy).toHaveCSS('border-radius', '0px');
+    await expect(productCard.locator('.dm-product-photo')).toHaveCSS('border-radius', '0px');
+    await expect(productCard.locator('.dm-product-name')).toHaveCSS('font-size', '16px');
+    const buyColor = await buy.evaluate((button) => getComputedStyle(button).backgroundColor);
+    await page.getByRole('button', { name: 'Open cart, 6 items' }).click();
+    const drawer = page.getByRole('dialog');
+    const rows = drawer.getByRole('listitem');
+    await expect(rows).toHaveCount(6);
+    await expect(rows.nth(viewport.width > 768 ? 3 : 2)).toBeInViewport({ ratio: 0.99 });
+    await expect(rows.last()).not.toBeInViewport();
+    const checkout = drawer.getByRole('button', { name: 'Checkout', exact: true });
+    await expect(checkout).toBeInViewport({ ratio: 0.99 });
+    await expect(checkout).toHaveCSS('background-color', buyColor);
+    await expect(checkout).toHaveCSS('font-size', '16px');
+    await expect(checkout).toHaveCSS('border-radius', '0px');
+    await expect(drawer.getByPlaceholder('Promo code')).toBeHidden();
+    await drawer.getByText('Promo code', { exact: true }).click();
+    await expect(drawer.getByPlaceholder('Promo code')).toBeInViewport({ ratio: 0.99 });
+    await rows.last().scrollIntoViewIfNeeded();
+    await expect(rows.last()).toBeInViewport({ ratio: 0.99 });
+  });
+}
 for(const width of [390,1280]) test(`continuous cart shopping ${width}`,async({page,browser})=>{
   await page.setViewportSize({width,height:844});
   await mock(page);
@@ -118,6 +154,7 @@ test('discounts, COD review and WhatsApp receipt preserve all products without r
   for(const name of ['Test Cotton Towel','Test Ceramic Cup']) await page.locator('.dm-product').filter({hasText:name}).first().getByRole('button',{name:'Buy Now',exact:true}).click();
   await page.getByRole('button',{name:'View Cart',exact:true}).click();
   const drawer=page.getByRole('dialog');
+  await drawer.getByText('Promo code', { exact: true }).click();
   await drawer.getByPlaceholder('Promo code').fill('WELCOME10'); await drawer.getByRole('button',{name:'Apply',exact:true}).click();
   await expect(drawer).toContainText('PKR 1,580');
   await drawer.getByRole('button',{name:'Checkout',exact:true}).click();

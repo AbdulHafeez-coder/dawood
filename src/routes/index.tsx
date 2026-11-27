@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react";
 import { SlidersHorizontal, ArrowRight } from "lucide-react";
 import { useProducts, useFavourites } from "@/lib/shop";
-import { CategoryArtwork } from "@/components/CategoryLanding";
+import { HomeCollections } from "@/components/HomeCollections";
 import {
   CategoryLanding,
   collections,
@@ -175,39 +175,8 @@ export function Index({ fixedCategory }: { fixedCategory?: string } = {}) {
     <div className="storefront dm-home">
       <StoreHeader onOpenCart={() => setCart(true)} floating={false} />
       <main>
-        {!filtered && (search.page || 1) === 1 && (
-          <>
-            <section
-              className="dm-category-edit dm-section"
-              aria-label="Shop Dawood Mart collections"
-            >
-              <div className="dm-edit-heading">
-                <div>
-                  <p className="dm-eyebrow">MADE FOR EVERYDAY LIVING</p>
-                  <h1>A little more home.</h1>
-                </div>
-                <p>Thoughtful finds for the spaces you love.</p>
-              </div>
-              <div className="dm-edit-grid">
-                {taxonomyGroups.map((group, index) => (
-                  <a
-                    key={group.name}
-                    href={`/category/${group.name.toLowerCase()}`}
-                    className="dm-edit-card"
-                  >
-                    <CategoryArtwork name={group.name} eager={index < 2} />
-                    <div className="dm-edit-label">
-                      <span className="dm-eyebrow">0{index + 1} / THE COLLECTION</span>
-                      <h2>{group.name}</h2>
-                      <span>
-                        Explore collection <ArrowRight size={18} />
-                      </span>
-                    </div>
-                  </a>
-                ))}
-              </div>
-            </section>
-          </>
+        {!filtered && !search.sort && (search.page || 1) === 1 && (
+          <HomeCollections isFav={isFav} toggleFav={toggleFav} />
         )}
         {collectionName && (
           <CategoryLanding
