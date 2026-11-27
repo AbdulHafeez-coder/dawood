@@ -5,6 +5,7 @@ import { useCart, useFavourites } from "@/lib/shop";
 import { useSettings } from "@/lib/settings";
 import { taxonomyGroups } from "@/lib/category-taxonomy.js";
 import { SearchAutocomplete } from "./SearchAutocomplete";
+import { DeliveryPicker } from "./DeliveryOptions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "./ui/sheet";
 export function StoreHeader({
   onOpenCart,
@@ -71,6 +72,7 @@ export function StoreHeader({
           </button>
         </nav>
       </header>
+      <DeliveryPicker pickupAddress={settings.address} />
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="left" className="dm-menu-panel overflow-y-auto">
           <SheetHeader>

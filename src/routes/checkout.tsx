@@ -1,8 +1,8 @@
 import { isPvcSheet } from "@/lib/pvc-sizes";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { ArrowLeft, CheckCircle2, MessageCircle, MapPin, User, Phone, Truck, Banknote, PackageOpen, Tag } from "lucide-react";
-import { useCart, computeShipping, useCoupon } from "@/lib/shop";
+import { ArrowLeft, CheckCircle2, MessageCircle, User, Truck, Banknote, PackageOpen, Tag } from "lucide-react";
+import { useCart, useCoupon } from "@/lib/shop";
 import { formatPKR } from "@/lib/format";
 import { buildCheckoutWhatsappOrder } from "@/lib/whatsapp";
 import { saveOrder } from "@/lib/orders";
@@ -10,6 +10,12 @@ import { assertPurchasable } from "@/lib/product-availability";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { DeliveryOptions } from "@/components/DeliveryOptions";
+import {
+  deliveryOptions, deliverySummary, isRiderDelivery, LAHORE, readCustomerDetails,
+  saveCustomerDetails, setDeliveryMethod, useDeliveryMethod, type DeliveryMethod,
+} from "@/lib/fulfillment";
+import { useSettings } from "@/lib/settings";
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
@@ -19,14 +25,19 @@ function CheckoutPage() {
   const navigate = useNavigate();
   const { cart, subtotal } = useCart();
   const { activeCoupon, calculateDiscount } = useCoupon();
-  const discount = calculateDiscount(subtotal);
-  const discountedSubtotal = Math.max(0, subtotal - discount);
-  const shipping = computeShipping(discountedSubtotal);
-  const total = discountedSubtotal + shipping;
-
+  const settings = useSettings();
+  const preferredMethod = useDeliveryMethod();
+  const [reviewMethod, setReviewMethod] = useState<DeliveryMethod>("home");
   const [attemptId] = useState(() => crypto.randomUUID());
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState<"info" | "review">("info");
+  const method = step === "review" ? reviewMethod : preferredMethod;
+  const isPickup = method === "pickup";
+  const rider = isRiderDelivery(method);
+  const discount = calculateDiscount(subtotal);
+  const discountedSubtotal = Math.max(0, subtotal - discount);
+  const fulfillment = deliverySummary(method, discountedSubtotal);
+  const total = discountedSubtotal + fulfillment.shipping;
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -35,33 +46,25 @@ function CheckoutPage() {
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("dm-customer-info");
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed.name) setName(parsed.name);
-          if (parsed.phone) setPhone(parsed.phone);
-          if (parsed.city) setCity(parsed.city);
-          if (parsed.address) setAddress(parsed.address);
-        } catch (e) {
-          // ignore
-        }
-      }
-    }
+    const saved = readCustomerDetails();
+    setName(saved.name);
+    setPhone(saved.phone);
+    setCity(saved.city);
+    setAddress(saved.address);
   }, []);
 
   const handleReview = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !phone || !city || !address) {
+    if (!name.trim() || !phone.trim() || (!isPickup && (!address.trim() || (!rider && !city.trim())))) {
       toast.error("Please fill in all required fields.");
       return;
     }
-    // Save to local storage for next time
-    localStorage.setItem(
-      "dm-customer-info",
-      JSON.stringify({ name, phone, city, address })
-    );
+    saveCustomerDetails({
+      name: name.trim(),
+      phone: phone.trim(),
+      ...(isPickup ? {} : { city: rider ? LAHORE : city.trim(), address: address.trim() }),
+    });
+    setReviewMethod(method);
     setStep("review");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -74,7 +77,7 @@ function CheckoutPage() {
     // Generate Order ID
     const randomNum = Math.floor(10000 + Math.random() * 90000);
     const orderId = `DM-${randomNum}`;
-    const customerInfo = { name, phone, city, address, notes };
+    const customerInfo = { name: name.trim(), phone: phone.trim(), city: rider ? LAHORE : city.trim(), address: address.trim(), notes };
 
     const couponInfo = activeCoupon && discount > 0 ? { code: activeCoupon.code, discount } : undefined;
 
@@ -83,7 +86,8 @@ function CheckoutPage() {
       cart,
       subtotal,
       customerInfo,
-      couponInfo
+      couponInfo,
+      method
     );
 
     const primary = cart[0];
@@ -155,6 +159,13 @@ function CheckoutPage() {
                 <User size={20} className="text-black/50" /> Delivery Information
               </h2>
               <form onSubmit={handleReview} className="space-y-6 bg-white p-6 rounded-2xl border border-black/5 shadow-sm">
+                <DeliveryOptions method={method} onChange={setDeliveryMethod} />
+                {isPickup && (
+                  <p className="border border-brand-line bg-brand-canvas p-3 text-sm">
+                    <strong className="block">Pickup address</strong>
+                    {settings.address}
+                  </p>
+                )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label htmlFor="name" className="text-sm font-medium text-black">Full Name *</label>
@@ -182,7 +193,7 @@ function CheckoutPage() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
+                {method === "home" && <div className="space-y-1.5">
                   <label htmlFor="city" className="text-sm font-medium text-black">City *</label>
                   <input
                     id="city"
@@ -193,9 +204,10 @@ function CheckoutPage() {
                     placeholder="e.g. Lahore"
                     className="w-full h-11 px-3 rounded-md border border-black/15 bg-transparent text-sm text-black placeholder:text-black/30 focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-black transition-all"
                   />
-                </div>
+                </div>}
+                {rider && <p className="text-sm font-medium">Delivery city is Lahore.</p>}
 
-                <div className="space-y-1.5">
+                {!isPickup && <div className="space-y-1.5">
                   <label htmlFor="address" className="text-sm font-medium text-black">Complete Delivery Address *</label>
                   <textarea
                     id="address"
@@ -206,7 +218,7 @@ function CheckoutPage() {
                     rows={3}
                     className="w-full py-3 px-3 rounded-md border border-black/15 bg-transparent text-sm text-black placeholder:text-black/30 focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-black transition-all resize-none"
                   />
-                </div>
+                </div>}
 
                 <div className="space-y-1.5">
                   <label htmlFor="notes" className="text-sm font-medium text-black">Order Notes (Optional)</label>
@@ -242,8 +254,9 @@ function CheckoutPage() {
                 <div className="text-sm text-black/70 space-y-1.5 bg-[#FEFDF9] p-4 rounded-lg border border-black/5">
                   <p><span className="text-black font-medium">{name}</span></p>
                   <p>{phone}</p>
-                  <p>{address}</p>
-                  <p>{city}</p>
+                  <p className="font-semibold">{deliveryOptions[method].label}</p>
+                  <p>{isPickup ? settings.address : address}</p>
+                  {!isPickup && <p>{rider ? LAHORE : city}</p>}
                 </div>
               </div>
 
@@ -276,15 +289,15 @@ function CheckoutPage() {
                     </div>
                   )}
                   <div className="flex justify-between text-black/60">
-                    <span>Shipping</span><span>{shipping === 0 ? "Free" : formatPKR(shipping)}</span>
+                    <span>Shipping</span><span>{fulfillment.shippingLabel}</span>
                   </div>
                   <div className="flex justify-between font-bold text-black text-lg pt-2 border-t border-black/10">
-                    <span>Total</span><span>{formatPKR(total)}</span>
+                    <span>{fulfillment.totalLabel}</span><span>{formatPKR(total)}</span>
                   </div>
                 </div>
                 
                 {/* Mobile Trust Badges */}
-                <div className="mt-5 bg-[#f4f5f4] p-4 rounded-lg space-y-3">
+                {method === "home" && <div className="mt-5 bg-[#f4f5f4] p-4 rounded-lg space-y-3">
                   <div className="flex items-center gap-3 text-sm text-black/80">
                     <Truck size={16} className="shrink-0 text-black/60" />
                     <span><span className="font-medium">3-5 Working Days</span> Standard Delivery</span>
@@ -297,7 +310,7 @@ function CheckoutPage() {
                     <PackageOpen size={16} className="shrink-0 text-black/60" />
                     <span><span className="font-medium">Open & Check</span> Available on eligible parcels</span>
                   </div>
-                </div>
+                </div>}
               </div>
 
               <button
@@ -309,7 +322,9 @@ function CheckoutPage() {
                 Confirm & Send via WhatsApp
               </button>
               <p className="text-xs text-center text-black/50 mt-4 max-w-sm mx-auto">
-                You will be redirected to WhatsApp to send your pre-filled order receipt. Pay securely via Cash on Delivery when your parcel arrives.
+                Send your order draft on WhatsApp. {rider
+                  ? "The store will confirm the rider fare and payment before booking."
+                  : isPickup ? "Confirm your pickup time with the store." : "Pay when your parcel arrives."}
               </p>
             </div>
           )}
@@ -353,17 +368,17 @@ function CheckoutPage() {
               )}
               <div className="flex justify-between text-sm text-black/60">
                 <span>Shipping</span>
-                <span>{shipping === 0 ? "Free" : formatPKR(shipping)}</span>
+                <span>{fulfillment.shippingLabel}</span>
               </div>
               <div className="flex justify-between text-base font-bold text-black pt-3 border-t border-black/10">
-                <span>Total</span>
+                <span>{fulfillment.totalLabel}</span>
                 <span>{formatPKR(total)}</span>
               </div>
             </div>
 
 
             {/* Desktop Trust Badges */}
-            <div className="mt-6 bg-[#f4f5f4] p-4 rounded-lg space-y-3">
+            {method === "home" && <div className="mt-6 bg-[#f4f5f4] p-4 rounded-lg space-y-3">
               <div className="flex items-center gap-3 text-sm text-black/80">
                 <Truck size={16} className="shrink-0 text-black/60" />
                 <span><span className="font-medium">3-5 Working Days</span> Standard Delivery</span>
@@ -376,7 +391,7 @@ function CheckoutPage() {
                 <PackageOpen size={16} className="shrink-0 text-black/60" />
                 <span><span className="font-medium">Open & Check</span> Available on eligible parcels</span>
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       </main>

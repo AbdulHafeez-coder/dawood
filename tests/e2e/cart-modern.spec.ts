@@ -175,6 +175,50 @@ test('discounts, COD review and WhatsApp receipt preserve all products without r
   expect(order.total).toBe(1580);
 });
 
+for (const method of ["Self Pickup", "inDrive Delivery", "Yango Delivery"]) {
+  test(`delivery choice carries ${method} to the WhatsApp receipt`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mock(page);
+    await page.route("**/rest/v1/orders", (route) => route.fulfill({ status: 201, json: [] }));
+    await page.addInitScript(() => {
+      window.open = (url) => {
+        if (url) localStorage.setItem("test-whatsapp-draft", String(url));
+        return null;
+      };
+    });
+    await page.goto("/");
+    const product = page.locator(".dm-product").filter({ hasText: "Test Cotton Towel" }).first();
+    await expect(product).toBeVisible();
+    await page.getByRole("button", { name: "Delivery options" }).click();
+    const picker = page.getByRole("dialog", { name: "Delivery options" });
+    await expect(picker).toBeVisible();
+    await picker.getByRole("radio", { name: method, exact: true }).check();
+    if (method !== "Self Pickup") {
+      await picker.getByLabel("Delivery address").fill("Test Street, Walton Road");
+    }
+    await picker.getByRole("button", { name: "Save delivery option" }).click();
+    await expect(page.getByRole("button", { name: "Delivery options" })).toContainText(method);
+    await product.getByRole("button", { name: "Buy Now" }).click();
+    await page.getByRole("button", { name: "View Cart", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Checkout", exact: true }).click();
+    await expect(page.getByRole("radio", { name: method, exact: true })).toBeChecked();
+    await page.getByLabel("Full Name *", { exact: true }).fill("Test Customer");
+    await page.getByLabel("WhatsApp Number *", { exact: true }).fill("03000000000");
+    const address = page.getByLabel("Complete Delivery Address *", { exact: true });
+    if (method === "Self Pickup") await expect(address).toHaveCount(0);
+    else await expect(address).toHaveValue("Test Street, Walton Road");
+    await page.getByRole("button", { name: "Continue to Review" }).click();
+    await expect(page.locator(".dm-checkout")).toContainText(method);
+    await page.getByRole("button", { name: "Confirm & Send via WhatsApp" }).click();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("test-whatsapp-draft"))).toBeTruthy();
+    const draft = new URL((await page.evaluate(() => localStorage.getItem("test-whatsapp-draft")))!);
+    const receipt = draft.searchParams.get("text");
+    expect(receipt).toContain(method);
+    expect(receipt).toContain(method === "Self Pickup" ? "Walton Road" : "Rider fare confirmed separately");
+    expect(receipt).toContain("PKR 800");
+  });
+}
+
 test('product detail buy preserves the page and dismisses the toast', async({page})=>{
   await mock(page); await page.goto('/');
   await page.locator('.dm-product').filter({hasText:'Test Cotton Towel'}).first().locator('.dm-product-name').click();

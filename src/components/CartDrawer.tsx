@@ -14,8 +14,9 @@ import {
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { useCart, computeShipping, useCoupon, FREE_SHIPPING_THRESHOLD } from "@/lib/shop";
+import { useCart, useCoupon, FREE_SHIPPING_THRESHOLD } from "@/lib/shop";
 import { formatPKR } from "@/lib/format";
+import { deliveryOptions, deliverySummary, useDeliveryMethod } from "@/lib/fulfillment";
 import { SafeImage } from "@/components/ui/SafeImage";
 import {
   Sheet,
@@ -34,8 +35,9 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 
   const discount = calculateDiscount(subtotal);
   const discountedSubtotal = Math.max(0, subtotal - discount);
-  const shipping = computeShipping(discountedSubtotal);
-  const finalTotal = discountedSubtotal + shipping;
+  const method = useDeliveryMethod();
+  const fulfillment = deliverySummary(method, discountedSubtotal);
+  const finalTotal = discountedSubtotal + fulfillment.shipping;
 
   const freeShippingProgress = Math.min(
     100,
@@ -156,7 +158,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         </div>
 
         {/* Free Shipping Progress Bar */}
-        {cart.length > 0 && (
+        {cart.length > 0 && method === "home" && (
           <div className="shrink-0 border-b border-brand-line bg-brand-sand px-4 py-2 text-brand-primary sm:px-5">
             <div className="mb-1.5 flex items-center justify-between gap-2 text-sm font-medium">
               <span className="flex items-center gap-2">
@@ -352,11 +354,11 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 </div>
               )}
               <div className="flex justify-between gap-2 text-sm text-brand-ink-soft">
-                <span>Shipping</span>
-                <span>{shipping === 0 ? "Free" : formatPKR(shipping)}</span>
+                <span>{method === "home" ? "Shipping" : deliveryOptions[method].label}</span>
+                <span className="text-right">{fulfillment.shippingLabel}</span>
               </div>
               <div className="mt-1 flex justify-between gap-2 border-t border-brand-line pt-1 text-lg font-bold">
-                <span>Total</span>
+                <span>{fulfillment.totalLabel}</span>
                 <span>{formatPKR(finalTotal)}</span>
               </div>
             </div>

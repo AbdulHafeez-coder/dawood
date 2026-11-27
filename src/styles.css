@@ -699,6 +699,24 @@ select.mt-select:active {
   font-size: 11px;
   letter-spacing: 0.04em;
 }
+.dm-delivery-bar {
+  padding: 0 4%;
+  border-bottom: 1px solid var(--color-brand-line);
+  background: var(--color-brand-paper);
+}
+.dm-delivery-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--color-brand-primary);
+  font-size: 0.875rem;
+}
+.dm-delivery-trigger strong {
+  margin-left: 4px;
+  color: var(--color-brand-ink);
+}
+.dm-delivery-trigger:hover strong { text-decoration: underline; }
 .dm-header {
   display: flex;
   align-items: center;

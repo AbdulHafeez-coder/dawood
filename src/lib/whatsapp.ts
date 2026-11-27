@@ -2,6 +2,7 @@ import type { Product, CartItem } from "@/lib/shop";
 import { computeShipping } from "@/lib/shop";
 import { getSettings } from "@/lib/settings";
 import { formatPKR } from "@/lib/format";
+import { deliveryOptions, deliverySummary, type DeliveryMethod } from "@/lib/fulfillment";
 
 function buildUrl(text: string) {
   const raw = (getSettings().whatsappNumber || "").replace(/\D/g, "");
@@ -108,11 +109,12 @@ export function buildCheckoutWhatsappOrder(
   subtotal: number,
   customer: { name: string; phone: string; city: string; address: string; notes: string },
   couponInfo?: { code: string; discount: number },
+  method: DeliveryMethod = "home",
 ) {
   const discount = couponInfo?.discount ?? 0;
   const discountedSubtotal = Math.max(0, subtotal - discount);
-  const shipping = computeShipping(discountedSubtotal);
-  const total = discountedSubtotal + shipping;
+  const fulfillment = deliverySummary(method, discountedSubtotal);
+  const total = discountedSubtotal + fulfillment.shipping;
   const itemCount = cart.reduce((n, i) => n + i.qty, 0);
 
   const itemBlocks = cart.flatMap((i, idx) => {
@@ -143,8 +145,9 @@ export function buildCheckoutWhatsappOrder(
     `*Customer Information*`,
     `Name:     ${customer.name}`,
     `Phone:    ${customer.phone}`,
-    `City:     ${customer.city}`,
-    `Address:  ${customer.address}`,
+    `Delivery option: *${deliveryOptions[method].label}*`,
+    method === "pickup" ? `Pickup address: ${getSettings().address}` : `City:     ${customer.city}`,
+    method !== "pickup" ? `Address:  ${customer.address}` : "",
     customer.notes ? `Notes:    ${customer.notes}` : "",
     DIVIDER,
     "",
@@ -155,10 +158,10 @@ export function buildCheckoutWhatsappOrder(
     "*Order Summary*",
     `Subtotal:  ${money(subtotal)}`,
     discount > 0 ? `Coupon (${couponInfo?.code}):  -${money(discount)}` : null,
-    `Shipping:  ${shipping === 0 ? "Free" : money(shipping)}`,
-    `*Total:     ${money(total)}*`,
+    `Shipping:  ${fulfillment.shippingLabel}`,
+    `*${fulfillment.totalLabel}:     ${money(total)}*`,
     "",
-    `Payment Method: *Cash on Delivery (COD)*`,
+    `Payment Method: *${fulfillment.payment}*`,
     "",
     "Please confirm my order. Thanks!",
   ].filter(Boolean);
@@ -166,4 +169,3 @@ export function buildCheckoutWhatsappOrder(
   const text = lines.join("\n");
   return { text, url: buildUrl(text), total, itemCount };
 }
-
