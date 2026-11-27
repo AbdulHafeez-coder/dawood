@@ -4,6 +4,7 @@ import { Heart, X } from "lucide-react";
 import type { Product } from "@/lib/shop";
 import { formatPKR } from "@/lib/format";
 import { StoreImage } from "./StoreImage";
+import { BuyNow } from "./BuyNow";
 type Props = {
   product: Product;
   isFavourite: boolean;
@@ -68,10 +69,7 @@ export const ProductCard = memo(function ProductCard({
             <del>{formatPKR(p.original_price)}</del>
           ) : null}
         </div>
-        <Link to="/product/$id" params={{ id: p.slug || p.id }} className="dm-product-action">
-          {p.in_stock === false ? "View details" : "Choose options"}
-          <span aria-hidden="true">↗</span>
-        </Link>
+        <BuyNow product={p} />
       </div>
     </article>
   );

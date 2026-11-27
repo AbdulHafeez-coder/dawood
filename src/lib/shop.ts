@@ -881,7 +881,7 @@ function parsePersistedCart(): PersistedRow[] {
 
 function resolvePersistedCart(rows: PersistedRow[]): CartItem[] {
   return rows
-    .map((row) => {
+    .map((row): CartItem | null => {
       const baseId = row.baseId ?? row.id.split("::")[0];
       const base = products.find((p) => p.id === baseId) ?? row.snapshot;
       if (!base) return null;
@@ -908,7 +908,7 @@ function resolvePersistedCart(rows: PersistedRow[]): CartItem[] {
           } satisfies CartItem;
         }
       }
-      return { ...base, qty } satisfies CartItem;
+      return { ...base, id: row.id, baseId, qty } satisfies CartItem;
     })
     .filter((x): x is CartItem => !!x);
 }
@@ -963,8 +963,7 @@ function emit() {
 }
 
 export function useCart() {
-  ensureHydrated();
-  const [cart, setCart] = useState<CartItem[]>(cartState);
+  const [cart, setCart] = useState<CartItem[]>([]);
 
   useEffect(() => {
     ensureHydrated();

@@ -132,7 +132,7 @@ export function SourcingWidget() {
 
   return (
     <>
-      <div className="fixed bottom-6 left-6 z-50">
+      <div className="dm-sourcing-launcher fixed bottom-6 left-6 z-30">
         <Button 
           onClick={() => setOpen(true)}
           className="rounded-full shadow-xl bg-brand-ink hover:bg-brand-ink/90 text-white flex items-center gap-2 h-12 px-5 transition-transform hover:scale-105"

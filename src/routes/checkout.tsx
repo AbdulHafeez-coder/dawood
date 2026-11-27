@@ -257,7 +257,7 @@ function CheckoutPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="truncate text-black">{item.baseName ?? item.name}</p>
-                        <p className="text-black/50 text-xs">Qty: {item.qty}</p>
+                        <p className="text-black/50 text-xs">Qty: {item.qty}</p>{(item.variantSizeLabel || item.variantColorLabel) && <p className="text-xs text-black/60">{[item.variantSizeLabel, item.variantColorLabel].filter(Boolean).join(" / ")}</p>}
                       </div>
                       <div className="text-black font-medium">{formatPKR(item.price * item.qty)}</div>
                     </div>
@@ -316,7 +316,7 @@ function CheckoutPage() {
         </div>
 
         {/* Right Column - Desktop Order Summary */}
-        <div className="hidden lg:block order-1 lg:order-2">
+        <div className={`order-1 lg:order-2 ${step === "review" ? "hidden lg:block" : ""}`}>
           <div className="bg-white rounded-2xl border border-black/5 shadow-sm p-6 sticky top-24">
             <h2 className="text-lg font-semibold text-black mb-6">Order Summary</h2>
             <div className="space-y-4 max-h-[50vh] overflow-y-auto pr-2">
@@ -329,7 +329,7 @@ function CheckoutPage() {
                     <p className="text-sm font-medium text-black leading-tight line-clamp-2">
                       {item.baseName ?? item.name}
                     </p>
-                    <p className="text-xs text-black/50 mt-1">Qty: {item.qty}</p>
+                    <p className="text-xs text-black/50 mt-1">Qty: {item.qty}</p>{(item.variantSizeLabel || item.variantColorLabel) && <p className="text-xs text-black/60">{[item.variantSizeLabel, item.variantColorLabel].filter(Boolean).join(" / ")}</p>}
                   </div>
                   <div className="text-sm font-medium text-black whitespace-nowrap">
                     {formatPKR(item.price * item.qty)}

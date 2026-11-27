@@ -15,6 +15,7 @@ import { ErrorView } from "@/components/ui/ErrorView";
 import { NotFoundView } from "@/components/ui/NotFoundView";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SourcingWidget } from "@/components/SourcingWidget";
+import { FloatingCart } from "@/components/FloatingCart";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -77,7 +78,8 @@ function RootComponent() {
       <TooltipProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
-        <Toaster position="bottom-right" richColors closeButton />
+        <Toaster position="top-center" richColors closeButton duration={2500} />
+        <FloatingCart />
         <SourcingWidget />
       </TooltipProvider>
     </QueryClientProvider>

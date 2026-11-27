@@ -78,8 +78,7 @@ function ProductPage() {
       await assertPurchasable(supabase, [p.id]);
       const item = linked && variant ? { ...p, id: p.id + "::" + size + (decorative ? '::' + design.id : ''), price: variant.price, ...(decorative ? { img: p.gallery[sheetDesigns.indexOf(design)] || design.image } : {}) } : p;
       if (addToCart(item, qty, { baseId: p.id, baseName: name, ...(linked ? { variantSize: size, variantSizeLabel: size + " inches" } : {}), ...(decorative ? { variantColor: design.id, variantColorLabel: design.label } : {}) })) {
-        toast.success("Added to your cart");
-        setCart(true);
+        toast.success("Product added to cart successfully.", { duration: 2500 });
       }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Unable to check availability. Please retry.");
@@ -140,7 +139,7 @@ function ProductPage() {
                 </button>
               </div>
               <button className="dm-button" disabled={!available || busy} onClick={add}>
-                {busy ? "Checking…" : canPurchase(p) ? "Add to cart" : "Out of stock"}
+                {busy ? "Adding…" : canPurchase(p) ? "Buy Now" : "Out of stock"}
               </button>
               <button
                 className="dm-icon dm-outline"

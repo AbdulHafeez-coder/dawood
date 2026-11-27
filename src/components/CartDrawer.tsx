@@ -27,8 +27,8 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const shipping = computeShipping(discountedSubtotal);
   const finalTotal = discountedSubtotal + shipping;
 
-  const freeShippingProgress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
-  const amountToFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const freeShippingProgress = Math.min(100, Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD) * 100));
+  const amountToFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - discountedSubtotal);
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,7 +146,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           <div className="flex items-center justify-between text-xs mb-1.5 font-medium">
             <span className="flex items-center gap-1.5 text-stone-800">
               <Truck size={14} className="text-emerald-700" />
-              {subtotal >= FREE_SHIPPING_THRESHOLD ? (
+              {discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? (
                 <span className="text-emerald-700 font-bold flex items-center gap-1">
                   <Sparkles size={13} /> You unlocked FREE Delivery!
                 </span>
@@ -161,7 +161,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           <div className="w-full bg-stone-200 rounded-full h-2 overflow-hidden">
             <div
               className={`h-full transition-all duration-500 rounded-full ${
-                subtotal >= FREE_SHIPPING_THRESHOLD ? "bg-emerald-600" : "bg-black"
+                discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? "bg-emerald-600" : "bg-black"
               }`}
               style={{ width: `${freeShippingProgress}%` }}
             />
@@ -199,7 +199,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   <div className="flex-1 min-w-0 flex flex-col">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-black truncate font-medium text-sm tracking-tight">
+                        <div className="text-black line-clamp-2 font-medium text-sm tracking-tight">
                           {i.baseName ?? i.name}
                         </div>
                         {(i.variantSizeLabel || i.variantColorLabel) && (
@@ -350,8 +350,9 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               }}
               className="mt-1 inline-flex items-center justify-center gap-2 bg-black text-white rounded-xl h-11 text-sm font-semibold hover:bg-black/85 transition-colors cursor-pointer shadow-md"
             >
-              Proceed to Checkout <ArrowRight size={18} />
+              Checkout <ArrowRight size={18} />
             </button>
+            <button type="button" className="dm-continue-shopping" onClick={onClose}>Continue Shopping</button>
             <p className="text-[11px] text-black/50 text-center">
               Cash on Delivery (COD) · Fast WhatsApp Confirmation
             </p>
@@ -361,4 +362,3 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     </Sheet>
   );
 }
-
