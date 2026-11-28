@@ -45,7 +45,7 @@ export function BuyNow({ product: p }: { product: Product }) {
       {decorative && <label>Design<select aria-label="Design" value={designId} onChange={e=>setDesignId(e.target.value)}><option value="">Choose design</option>{sheetDesigns.map(d=><option key={d.id} value={d.id}>{d.label}</option>)}</select></label>}
       <button type="button" className="dm-options-close" onClick={()=>setExpanded(false)}>Cancel selection</button>
     </div>}
-    <button type="button" className="dm-buy-now" onClick={buy} aria-expanded={linked ? expanded : undefined} aria-controls={linked && expanded ? panelId : undefined} disabled={!canPurchase(p) || busy || expanded && (!variant || decorative && !design)}>
+    <button type="button" className="dm-button dm-buy-now" onClick={buy} aria-expanded={linked ? expanded : undefined} aria-controls={linked && expanded ? panelId : undefined} disabled={!canPurchase(p) || busy || expanded && (!variant || decorative && !design)}>
       {busy ? 'Adding…' : !canPurchase(p) ? 'Out of stock' : 'Buy Now'}
     </button>
   </div>;

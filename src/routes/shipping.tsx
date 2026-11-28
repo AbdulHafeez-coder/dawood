@@ -34,7 +34,7 @@ function ShippingPage() {
         <div className="space-y-8">
           
           {/* Delivery Time */}
-          <section className="bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm">
+          <section className="dm-surface p-6 md:p-8">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-full bg-black/5 flex items-center justify-center shrink-0">
                 <Truck className="w-6 h-6 text-black/80" />
@@ -51,7 +51,7 @@ function ShippingPage() {
           </section>
 
           {/* Delivery Charges */}
-          <section className="bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm">
+          <section className="dm-surface p-6 md:p-8">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-full bg-black/5 flex items-center justify-center shrink-0">
                 <MapPin className="w-6 h-6 text-black/80" />
@@ -77,7 +77,7 @@ function ShippingPage() {
           </section>
 
           {/* Payment & COD */}
-          <section className="bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm">
+          <section className="dm-surface p-6 md:p-8">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-full bg-black/5 flex items-center justify-center shrink-0">
                 <Banknote className="w-6 h-6 text-black/80" />
@@ -104,7 +104,7 @@ function ShippingPage() {
           </section>
 
           {/* Local Options */}
-          <section className="bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <section className="dm-surface p-6 md:p-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-3">
                 <Store className="w-5 h-5 text-black/60" />
@@ -127,7 +127,7 @@ function ShippingPage() {
           </section>
 
           {/* Promotions */}
-          <section className="bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm">
+          <section className="dm-surface p-6 md:p-8">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-full bg-black/5 flex items-center justify-center shrink-0">
                 <Tag className="w-6 h-6 text-black/80" />

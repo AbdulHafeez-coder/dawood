@@ -91,7 +91,7 @@ function OrdersPage() {
       <div className="px-4 sm:px-6 md:px-8 lg:px-10 pt-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm text-black/70 hover:text-black"
+          className="dm-text-link inline-flex items-center gap-2 text-sm"
         >
           <ArrowLeft size={16} /> Back to shop
         </Link>
@@ -120,7 +120,7 @@ function OrdersPage() {
         {!mounted ? (
           <OrdersListSkeleton />
         ) : orders.length === 0 ? (
-          <div className="bg-white rounded-xl p-8 sm:p-12 text-center flex flex-col items-center gap-3">
+          <div className="dm-surface p-8 sm:p-12 text-center flex flex-col items-center gap-3">
             <div className="h-12 w-12 rounded-full bg-black/5 flex items-center justify-center">
               <ScrollText size={20} className="text-black/50" />
             </div>
@@ -130,7 +130,7 @@ function OrdersPage() {
             </p>
             <Link
               to="/"
-              className="mt-2 inline-flex items-center gap-2 bg-black text-white rounded-md h-9 px-4 text-sm"
+              className="dm-button mt-2"
               style={{ fontWeight: 500 }}
             >
               Explore the shop
@@ -143,7 +143,7 @@ function OrdersPage() {
               return (
                 <li
                   key={o.id}
-                  className="bg-white rounded-xl border border-black/5 overflow-hidden shadow-xs"
+                  className="dm-surface overflow-hidden shadow-xs"
                 >
                   <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
                     {o.primaryImg && (
@@ -171,13 +171,13 @@ function OrdersPage() {
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <button
                           onClick={() => resend(o)}
-                          className="inline-flex items-center gap-1.5 bg-[#25D366] text-white rounded-full px-3.5 h-8 text-xs font-medium hover:bg-[#20ba59] transition-colors"
+                          className="dm-button dm-button-whatsapp"
                         >
                           <MessageCircle size={14} /> Resend on WhatsApp
                         </button>
                         <button
                           onClick={() => copy(o)}
-                          className="inline-flex items-center gap-1.5 border border-black/15 rounded-full px-3 h-8 text-xs text-black/80 hover:text-black hover:border-black transition-colors cursor-pointer"
+                          className="dm-button dm-button-secondary"
                         >
                           {copiedId === o.id ? (
                             <>

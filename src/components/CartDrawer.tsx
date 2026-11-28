@@ -190,7 +190,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <p>Your basket is empty.</p>
               <button
                 onClick={onClose}
-                className="text-black underline text-sm hover:text-black/80 transition-colors"
+                className="dm-text-link underline text-sm"
               >
                 Keep shopping
               </button>
@@ -332,7 +332,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               </details>
               <button
                 type="button"
-                className="absolute top-0 right-0 min-h-10 text-sm font-medium text-brand-primary hover:underline"
+                className="dm-text-link absolute top-0 right-0 min-h-10 text-sm font-medium"
                 onClick={onClose}
               >
                 Continue Shopping
@@ -383,7 +383,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   setChecking(false);
                 }
               }}
-              className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 bg-brand-primary text-base font-semibold text-white hover:bg-brand-primary-hover disabled:cursor-wait disabled:opacity-70"
+              className="dm-button mt-2 w-full disabled:cursor-wait"
             >
               Checkout <ArrowRight size={18} />
             </button>

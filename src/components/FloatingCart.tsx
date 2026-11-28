@@ -21,7 +21,7 @@ export function FloatingCart() {
     <section className="dm-floating-cart" aria-label="Cart summary">
       <ShoppingBag size={21} aria-hidden="true" />
       <div aria-live="polite" aria-atomic="true"><span>{cartCount} {cartCount === 1 ? 'item' : 'items'}</span><strong>{formatPKR(subtotal)}</strong></div>
-      <button type="button" onClick={()=>setOpen(true)}>View Cart <span aria-hidden="true">→</span></button>
+      <button type="button" className="dm-button" onClick={()=>setOpen(true)}>View Cart <span aria-hidden="true">→</span></button>
     </section>
     <LazyCartDrawer open={open} onClose={()=>setOpen(false)} />
   </>;

@@ -1,9 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Search, Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { SafeImage } from "@/components/ui/SafeImage";
@@ -68,7 +65,7 @@ function TrackRequestPage() {
   return (
     <div className="min-h-screen bg-[#FEFDF9] flex flex-col items-center py-12 px-4 font-sans">
       <div className="w-full max-w-xl">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-black/50 hover:text-black mb-8 transition-colors">
+        <Link to="/" className="dm-text-link inline-flex items-center gap-2 text-sm mb-8">
           <ArrowLeft className="w-4 h-4" /> Back to Store
         </Link>
         
@@ -78,30 +75,30 @@ function TrackRequestPage() {
         </p>
 
         {!request ? (
-          <div className="bg-white border border-black/10 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="dm-surface p-6 sm:p-8 space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="space-y-2">
-              <Label>Request ID</Label>
-              <Input 
+              <label className="text-sm font-medium" htmlFor="request-id">Request ID</label>
+              <input className="dm-field" id="request-id"
                 placeholder="e.g. DM-10482" 
                 value={requestId}
                 onChange={(e) => setRequestId(e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label>Phone Number</Label>
-              <Input 
+              <label className="text-sm font-medium" htmlFor="request-phone">Phone Number</label>
+              <input className="dm-field" id="request-phone"
                 placeholder="03XX XXXXXXX" 
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
               />
             </div>
-            <Button className="w-full h-11" onClick={handleSearch} disabled={loading}>
+            <button type="button" className="dm-button w-full" onClick={handleSearch} disabled={loading}>
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Track Request"}
-            </Button>
+            </button>
           </div>
         ) : (
-          <div className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="dm-surface overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="p-6 sm:p-8 border-b border-black/5">
               <div className="flex justify-between items-start mb-6">
                 <div>
@@ -149,12 +146,12 @@ function TrackRequestPage() {
                       <span className="font-bold text-lg">{formatPKR(request.advance_amount)}</span>
                     </div>
                     <p className="text-xs text-black/50 mb-4">Please pay the advance to confirm the sourcing process.</p>
-                    <Button 
-                      className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white gap-2"
+                    <button type="button"
+                      className="dm-button dm-button-whatsapp w-full"
                       onClick={() => window.open(`https://wa.me/923024201342?text=${encodeURIComponent(`Hi, I'm ready to pay the 10% advance for my custom request ${request.id}.`)}`, '_blank')}
                     >
                       <CheckCircle2 className="w-4 h-4" /> Confirm & Pay via WhatsApp
-                    </Button>
+                    </button>
                   </div>
                 </div>
               ) : (

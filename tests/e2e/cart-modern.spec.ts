@@ -34,8 +34,8 @@ for (const viewport of [{ width: 1280, height: 704 }, { width: 390, height: 660 
     await page.goto('/');
     const productCard = page.locator('.dm-product').filter({ hasText: 'Test Cotton Towel' }).first();
     const buy = productCard.getByRole('button', { name: 'Buy Now', exact: true });
-    await expect(buy).toHaveCSS('border-radius', '0px');
-    await expect(productCard.locator('.dm-product-photo')).toHaveCSS('border-radius', '0px');
+    await expect(buy).toHaveCSS('border-radius', '6px');
+    await expect(productCard.locator('.dm-product-photo')).toHaveCSS('border-top-left-radius', '7px');
     await expect(productCard.locator('.dm-product-name')).toHaveCSS('font-size', '16px');
     const buyColor = await buy.evaluate((button) => getComputedStyle(button).backgroundColor);
     await page.getByRole('button', { name: 'Open cart, 6 items' }).click();
@@ -48,7 +48,7 @@ for (const viewport of [{ width: 1280, height: 704 }, { width: 390, height: 660 
     await expect(checkout).toBeInViewport({ ratio: 0.99 });
     await expect(checkout).toHaveCSS('background-color', buyColor);
     await expect(checkout).toHaveCSS('font-size', '16px');
-    await expect(checkout).toHaveCSS('border-radius', '0px');
+    await expect(checkout).toHaveCSS('border-radius', '6px');
     await expect(drawer.getByPlaceholder('Promo code')).toBeHidden();
     await drawer.getByText('Promo code', { exact: true }).click();
     await expect(drawer.getByPlaceholder('Promo code')).toBeInViewport({ ratio: 0.99 });

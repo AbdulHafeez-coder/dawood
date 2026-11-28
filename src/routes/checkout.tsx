@@ -123,7 +123,7 @@ function CheckoutPage() {
         <p className="text-black/60 mb-6">Looks like you haven't added anything to your cart yet.</p>
         <button
           onClick={() => navigate({ to: "/" })}
-          className="bg-black text-white px-6 py-3 rounded-md text-sm font-medium hover:bg-black/90 transition-colors"
+          className="dm-button"
         >
           Continue Shopping
         </button>
@@ -141,7 +141,8 @@ function CheckoutPage() {
               if (step === "review") setStep("info");
               else navigate({ to: "/" });
             }}
-            className="text-black/60 hover:text-black transition-colors p-2 -ml-2"
+            aria-label={step === "review" ? "Back to delivery information" : "Back to shop"}
+            className="dm-icon -ml-2"
           >
             <ArrowLeft size={20} />
           </button>
@@ -158,7 +159,7 @@ function CheckoutPage() {
               <h2 className="text-xl font-semibold text-black mb-6 flex items-center gap-2">
                 <User size={20} className="text-black/50" /> Delivery Information
               </h2>
-              <form onSubmit={handleReview} className="space-y-6 bg-white p-6 rounded-2xl border border-black/5 shadow-sm">
+              <form onSubmit={handleReview} className="space-y-6 dm-surface p-6">
                 <DeliveryOptions method={method} onChange={setDeliveryMethod} />
                 {isPickup && (
                   <p className="border border-brand-line bg-brand-canvas p-3 text-sm">
@@ -176,7 +177,7 @@ function CheckoutPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Ali Khan"
-                      className="w-full h-11 px-3 rounded-md border border-black/15 bg-transparent text-sm text-black placeholder:text-black/30 focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-black transition-all"
+                      className="dm-field text-sm"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -188,7 +189,7 @@ function CheckoutPage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="03XXXXXXXXX"
-                      className="w-full h-11 px-3 rounded-md border border-black/15 bg-transparent text-sm text-black placeholder:text-black/30 focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-black transition-all"
+                      className="dm-field text-sm"
                     />
                   </div>
                 </div>
@@ -202,7 +203,7 @@ function CheckoutPage() {
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="e.g. Lahore"
-                    className="w-full h-11 px-3 rounded-md border border-black/15 bg-transparent text-sm text-black placeholder:text-black/30 focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-black transition-all"
+                    className="dm-field text-sm"
                   />
                 </div>}
                 {rider && <p className="text-sm font-medium">Delivery city is Lahore.</p>}
@@ -216,7 +217,7 @@ function CheckoutPage() {
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="House/Apartment No, Street, Area/Society"
                     rows={3}
-                    className="w-full py-3 px-3 rounded-md border border-black/15 bg-transparent text-sm text-black placeholder:text-black/30 focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-black transition-all resize-none"
+                    className="dm-field text-sm resize-none"
                   />
                 </div>}
 
@@ -228,13 +229,13 @@ function CheckoutPage() {
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Any special instructions for delivery"
                     rows={2}
-                    className="w-full py-3 px-3 rounded-md border border-black/15 bg-transparent text-sm text-black placeholder:text-black/30 focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-black transition-all resize-none"
+                    className="dm-field text-sm resize-none"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full bg-black text-white h-12 rounded-md font-medium text-sm hover:bg-black/90 transition-colors"
+                  className="dm-button w-full"
                 >
                   Continue to Review
                 </button>
@@ -246,10 +247,10 @@ function CheckoutPage() {
                 <CheckCircle2 size={20} className="text-[#25D366]" /> Review Your Order
               </h2>
               
-              <div className="bg-white rounded-2xl border border-black/5 shadow-sm p-6 mb-6">
+              <div className="dm-surface p-6 mb-6">
                 <div className="flex justify-between items-start mb-4">
                   <h3 className="font-medium text-black">Delivery Details</h3>
-                  <button onClick={() => setStep("info")} className="text-sm text-black/50 underline hover:text-black">Edit</button>
+                  <button onClick={() => setStep("info")} className="dm-text-link text-sm underline">Edit</button>
                 </div>
                 <div className="text-sm text-black/70 space-y-1.5 bg-[#FEFDF9] p-4 rounded-lg border border-black/5">
                   <p><span className="text-black font-medium">{name}</span></p>
@@ -260,7 +261,7 @@ function CheckoutPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-black/5 shadow-sm p-6 mb-6 lg:hidden">
+              <div className="dm-surface p-6 mb-6 lg:hidden">
                 <h3 className="font-medium text-black mb-4">Order Summary</h3>
                 <div className="space-y-3 mb-4 max-h-[300px] overflow-y-auto">
                   {cart.map((item) => (
@@ -316,7 +317,7 @@ function CheckoutPage() {
               <button
                 disabled={submitting}
                 onClick={handleConfirmOrder}
-                className="w-full bg-[#25D366] text-white h-14 rounded-md font-medium hover:bg-[#1ebe57] transition-colors flex items-center justify-center gap-2 shadow-sm shadow-[#25D366]/20"
+                className="dm-button dm-button-whatsapp w-full"
               >
                 <MessageCircle size={20} />
                 Confirm & Send via WhatsApp
@@ -332,7 +333,7 @@ function CheckoutPage() {
 
         {/* Right Column - Desktop Order Summary */}
         <div className={`order-1 lg:order-2 ${step === "review" ? "hidden lg:block" : ""}`}>
-          <div className="bg-white rounded-2xl border border-black/5 shadow-sm p-6 sticky top-24">
+          <div className="dm-surface p-6 sticky top-24">
             <h2 className="text-lg font-semibold text-black mb-6">Order Summary</h2>
             <div className="space-y-4 max-h-[50vh] overflow-y-auto pr-2">
               {cart.map((item) => (

@@ -229,7 +229,7 @@ function EmptyCategoryImage({ name, loading }: { name: string; loading: boolean 
   const Icon = subcategoryIcons[name] || Package;
   return (
     <div className="dm-subcategory-empty">
-      <Icon size={52} strokeWidth={1} aria-label={name} />
+      <Icon size={52} strokeWidth={1} aria-hidden="true" />
       <p>{loading ? "Loading collection…" : "Coming to the collection"}</p>
     </div>
   );
@@ -284,12 +284,11 @@ export function CategoryLanding({
           </a>
         ))}
       </nav>
-      <section className="dm-simple-hero" aria-label={`${name} collection`}>
-        <div className="dm-simple-hero-copy">
-          <p className="dm-eyebrow">EVERYDAY HOME ESSENTIALS</p>
+      <section className="dm-store-hero dm-category-hero" aria-label={`${name} collection`}>
+        <div className="dm-store-hero-copy">
           <h1>{name}</h1>
           <p>{collections[name].intro}</p>
-          <a href="#shop">
+          <a className="dm-button" href="#shop">
             Explore collection <ArrowRight size={16} />
           </a>
         </div>
@@ -300,7 +299,7 @@ export function CategoryLanding({
           <div>
             <h2 className="dm-collection-title">Shop by type</h2>
           </div>
-          <a href="#shop" onClick={() => onSubcategory(undefined)}>
+          <a className="dm-text-link" href="#shop" onClick={() => onSubcategory(undefined)}>
             View all <ArrowRight size={16} />
           </a>
         </div>
@@ -314,7 +313,7 @@ export function CategoryLanding({
                     {group.categories.map((s) => (
                       <a
                         key={s.name}
-                        className="dm-subcategory-link"
+                        className="dm-category-tile"
                         href={`/category/${name.toLowerCase()}?sub=${encodeURIComponent(s.name)}#shop`}
                         aria-current={sub === s.name ? "true" : undefined}
                         onClick={(e) => {
@@ -326,17 +325,17 @@ export function CategoryLanding({
                       >
                         {s.preview || images[`${name} / ${s.name}`] ? (
                           <StoreImage
-                            className="dm-subcategory-cover"
+                            className="dm-category-tile-media dm-category-tile-product"
                             src={images[`${name} / ${s.name}`] || s.preview!.img}
-                            alt={s.name}
+                            alt=""
                             loading="lazy"
-                            sizes="(max-width: 600px) 88px, 120px"
+                            sizes="(max-width: 600px) 120px, 280px"
                           />
                         ) : (
                           <EmptyCategoryImage name={s.name} loading={loading} />
                         )}
-                        <div className="dm-subcategory-copy">
-                          <span className="dm-subcategory-name">{s.name}</span>
+                        <div className="dm-category-tile-label">
+                          <span>{s.name}</span>
                           <p className="dm-subcategory-count">
                             {loading ? "Loading…" : `${s.products.length} products`}
                           </p>

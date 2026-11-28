@@ -40,10 +40,10 @@ export function DeliveryOptions({
         return (
           <label
             key={value}
-            className={`flex cursor-pointer items-center gap-3 border px-3 py-2.5 ${
+            className={`dm-surface flex cursor-pointer items-center gap-3 px-3 py-2.5 ${
               method === value
-                ? "border-brand-primary bg-brand-sand"
-                : "border-brand-line bg-brand-paper"
+                ? "dm-delivery-selected"
+                : ""
             }`}
           >
             <input
@@ -67,7 +67,7 @@ export function DeliveryOptions({
   );
 }
 
-const fieldStyle = "mt-1.5 w-full border border-brand-line bg-brand-paper px-3 py-2 text-base";
+const fieldStyle = "dm-field mt-1.5 text-base";
 
 export function DeliveryPicker({ pickupAddress }: { pickupAddress: string }) {
   const preferredMethod = useDeliveryMethod();
@@ -153,7 +153,7 @@ export function DeliveryPicker({ pickupAddress }: { pickupAddress: string }) {
           )}
           <button
             type="submit"
-            className="min-h-11 bg-brand-primary px-4 font-semibold text-white hover:bg-brand-primary-hover"
+            className="dm-button w-full"
           >
             Save delivery option
           </button>

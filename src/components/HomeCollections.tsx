@@ -24,8 +24,8 @@ export function HomeCollections({
 
   return (
     <>
-      <section className="dm-home-hero" aria-labelledby="home-hero-title">
-        <div className="dm-home-hero-copy">
+      <section className="dm-store-hero dm-home-hero" aria-labelledby="home-hero-title">
+        <div className="dm-store-hero-copy">
           <h1 id="home-hero-title">Make yourself at home.</h1>
           <p>From wallpaper and soft towels to tableware and everyday kitchen essentials.</p>
           <a className="dm-button" href="#shop">Shop all products <ArrowRight size={17} aria-hidden="true" /></a>
@@ -48,10 +48,10 @@ export function HomeCollections({
           {taxonomyGroups.map(({ name }) => {
             const key = name.toLowerCase();
             return (
-              <Link key={name} to="/category/$category" params={{ category: key }} className="dm-home-category">
-                <img src={`/images/storefront/banners/promo-${key}.webp`}
+              <Link key={name} to="/category/$category" params={{ category: key }} className="dm-category-tile">
+                <img className="dm-category-tile-media" src={`/images/storefront/banners/promo-${key}.webp`}
                   alt="" width={1260} height={840} loading="lazy" decoding="async" />
-                <span>{name} <ArrowRight size={14} aria-hidden="true" /></span>
+                <span className="dm-category-tile-label">{name}</span>
               </Link>
             );
           })}
@@ -80,7 +80,7 @@ export function HomeCollections({
                   <h2 id={`heading-${key}`}>{name}</h2>
                   <p>{bannerCopy[name]}</p>
                 </div>
-                <Link to="/category/$category" params={{ category: key }}>
+                <Link className="dm-text-link" to="/category/$category" params={{ category: key }}>
                   Shop {name} <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>

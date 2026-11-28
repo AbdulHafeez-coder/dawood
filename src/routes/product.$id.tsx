@@ -126,7 +126,7 @@ function ProductPage() {
         }}>Choose options</button>
       ) : (
         <>
-          {canPurchase(p) && <button type="button" className="dm-button dm-add-to-cart"
+          {canPurchase(p) && <button type="button" className="dm-button dm-button-secondary"
             disabled={busy || !available} onClick={() => void purchase(false)}>Add to Cart</button>}
           <button type="button" className="dm-button" disabled={busy || !available}
             onClick={() => void purchase(true)}>
@@ -162,7 +162,7 @@ function ProductPage() {
             </div>
             {isWallpaperPackage(p.id) && <WallpaperSizePicker product={p} />}
             <div ref={optionsRef} className="dm-product-options">
-            <>{linked && <label>Sheet size <select value={variant ? size : ""} onChange={e => { setSize(e.target.value); setQty(1); }}><option value="" disabled>Choose size</option>{sizes.map(row => <option key={row.size} value={row.size} disabled={row.available < 1}>{row.size.replace("x"," × ")} inches{row.available < 1 ? " — Sold out" : ""}</option>)}</select></label>}</>
+            <>{linked && <label>Sheet size <select className="dm-field" value={variant ? size : ""} onChange={e => { setSize(e.target.value); setQty(1); }}><option value="" disabled>Choose size</option>{sizes.map(row => <option key={row.size} value={row.size} disabled={row.available < 1}>{row.size.replace("x"," × ")} inches{row.available < 1 ? " — Sold out" : ""}</option>)}</select></label>}</>
             {decorative && <fieldset style={{border:0,padding:0,margin:'16px 0'}}><legend>Choose your design / ڈیزائن منتخب کریں</legend><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{sheetDesigns.map((d,i) => <button key={d.id} type="button" aria-pressed={designId === d.id} onClick={() => setDesignId(d.id)} style={{width:82,padding:4,border:designId === d.id ? '2px solid #49735b' : '1px solid #ddd',borderRadius:8}}><img src={p.gallery[i] || d.image} alt={d.label} loading="lazy" style={{width:'100%',aspectRatio:'1',objectFit:'cover'}}/><span>{d.label}</span></button>)}</div><p>36 × 60 inches / 3 × 5 feet · One sheet</p></fieldset>}
             </div>
             <p className="dm-availability" role="status">
@@ -172,7 +172,7 @@ function ProductPage() {
               {purchaseControls}
             </div>
             <div className="dm-product-contact">
-              <a className="dm-button dm-whatsapp-chat" href={whatsappChatUrl(whatsappNumber)}
+              <a className="dm-button dm-button-whatsapp" href={whatsappChatUrl(whatsappNumber)}
                 target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
               <button type="button" className="dm-icon dm-outline" aria-label="Save to favourites"
                 aria-pressed={isFav(p.id)} onClick={() => toggleFav(p)}>
@@ -234,7 +234,7 @@ function ProductPage() {
           <span className="dm-dock-selection">{linked && variant ? `${size.replace("x", " × ")} inches${decorative ? ` · ${design.label}` : ""}` : `${qty} ${qty === 1 ? "item" : "items"}`}</span>
         </div>
         <div className="dm-purchase dm-dock-controls">{purchaseControls}</div>
-        {cartCount > 0 && <button type="button" className="dm-dock-cart" onClick={() => setCart(true)}>
+        {cartCount > 0 && <button type="button" className="dm-button dm-button-secondary dm-dock-cart" onClick={() => setCart(true)}>
           <span>View Cart ({cartCount})</span><strong>{formatPKR(subtotal)}</strong>
         </button>}
       </section>}

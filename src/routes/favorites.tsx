@@ -51,7 +51,7 @@ function FavoritesPage() {
       <div className="px-4 sm:px-6 md:px-8 lg:px-10 pt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm text-black/70 hover:text-black"
+          className="dm-text-link inline-flex items-center gap-2 text-sm"
         >
           <ArrowLeft size={16} /> Back to shop
         </Link>
@@ -68,7 +68,7 @@ function FavoritesPage() {
         {!mounted || loading ? (
           <ProductGridSkeleton count={4} />
         ) : items.length === 0 ? (
-          <div className="bg-white rounded-xl p-8 sm:p-12 text-center flex flex-col items-center gap-3">
+          <div className="dm-surface p-8 sm:p-12 text-center flex flex-col items-center gap-3">
             <div className="h-12 w-12 rounded-full bg-black/5 flex items-center justify-center">
               <Heart size={20} className="text-black/50" />
             </div>
@@ -78,7 +78,7 @@ function FavoritesPage() {
             </p>
             <Link
               to="/"
-              className="mt-2 inline-flex items-center gap-2 bg-black text-white rounded-md h-9 px-4 text-sm"
+              className="dm-button mt-2"
               style={{ fontWeight: 500 }}
             >
               Explore the shop

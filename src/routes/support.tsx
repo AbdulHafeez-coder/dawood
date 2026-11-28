@@ -40,7 +40,7 @@ function SupportPage() {
             href="https://wa.me/923024201342"
             target="_blank"
             rel="noopener noreferrer"
-            className="group bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm hover:border-[#25D366] hover:shadow-md transition-all block"
+            className="group dm-surface p-6 md:p-8 hover:border-[#25D366] hover:shadow-md transition-all block"
           >
             <div className="w-12 h-12 rounded-full bg-[#25D366]/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
               <MessageCircle className="w-6 h-6 text-[#25D366]" />
@@ -57,7 +57,7 @@ function SupportPage() {
           {/* Email Contact */}
           <a
             href={`mailto:${settings.contactEmail}`}
-            className="group bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm hover:border-black/30 hover:shadow-md transition-all block"
+            className="group dm-surface p-6 md:p-8 hover:border-black/30 hover:shadow-md transition-all block"
           >
             <div className="w-12 h-12 rounded-full bg-black/5 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
               <Mail className="w-6 h-6 text-black/80" />
@@ -74,7 +74,7 @@ function SupportPage() {
         </div>
 
         {/* Location & Hours */}
-        <div className="bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm">
+        <div className="dm-surface p-6 md:p-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             
             <div className="flex items-start gap-4">

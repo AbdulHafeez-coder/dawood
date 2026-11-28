@@ -44,8 +44,10 @@ test("home shows five shoppable collections with five electronics products", asy
   await hero.getByRole("link", { name: "Shop all products" }).click();
   await expect(page).toHaveURL(/#shop$/);
   await expect(page.locator("#shop")).toBeInViewport();
+  const heroRadius = await hero.evaluate(element => getComputedStyle(element).borderRadius);
   const categories = page.getByRole("navigation", { name: "Shop by category" });
   await expect(categories.getByRole("link")).toHaveCount(5);
+  const cardRadius = await categories.getByRole("link").first().evaluate(element => getComputedStyle(element).borderRadius);
   for (const [category, product] of [
     ["Sheets", "Dining Table Sheet"],
     ["Towels", "Cotton Bath Towel"],
@@ -80,6 +82,8 @@ test("home shows five shoppable collections with five electronics products", asy
   await expect(page).toHaveURL(/\/category\/electronics/);
   await expect(page.getByRole("heading", { name: "Electronics", level: 1 })).toBeVisible();
   await expect(page.locator("#shop .dm-product")).toHaveCount(6);
+  await expect(page.getByRole("region", { name: "Electronics collection" })).toHaveCSS("border-radius", heroRadius);
+  await expect(page.getByRole("navigation", { name: "Electronics subcategories" }).getByRole("link").first()).toHaveCSS("border-radius", cardRadius);
 
   await page
     .getByRole("navigation", { name: "Collections", exact: true })

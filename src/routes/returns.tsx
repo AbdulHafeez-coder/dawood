@@ -34,7 +34,7 @@ function ReturnsPage() {
         <div className="space-y-8">
           
           {/* General Return Conditions */}
-          <section className="bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm">
+          <section className="dm-surface p-6 md:p-8">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-full bg-black/5 flex items-center justify-center shrink-0">
                 <RefreshCcw className="w-6 h-6 text-black/80" />
@@ -52,7 +52,7 @@ function ReturnsPage() {
           </section>
 
           {/* Open & Check Policy */}
-          <section className="bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm">
+          <section className="dm-surface p-6 md:p-8">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-full bg-black/5 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-6 h-6 text-black/80" />
@@ -74,7 +74,7 @@ function ReturnsPage() {
           </section>
 
           {/* Damaged or Wrong Product */}
-          <section className="bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm">
+          <section className="dm-surface p-6 md:p-8">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-full bg-black/5 flex items-center justify-center shrink-0">
                 <PackageX className="w-6 h-6 text-black/80" />
@@ -90,7 +90,7 @@ function ReturnsPage() {
           </section>
 
           {/* Customer Contact Process */}
-          <section className="bg-white border border-black/10 rounded-2xl p-6 md:p-8 shadow-sm">
+          <section className="dm-surface p-6 md:p-8">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-full bg-black/5 flex items-center justify-center shrink-0">
                 <MessageCircle className="w-6 h-6 text-black/80" />
@@ -104,7 +104,7 @@ function ReturnsPage() {
                   href="https://wa.me/923024201342"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-6 py-3 rounded-lg font-medium hover:bg-[#20bd5a] transition-colors shadow-sm shadow-[#25D366]/20"
+                  className="dm-button dm-button-whatsapp"
                 >
                   <MessageCircle size={20} />
                   Contact Support on WhatsApp
