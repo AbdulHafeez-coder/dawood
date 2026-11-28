@@ -9,7 +9,7 @@ export function FloatingCart() {
   const { cartCount, subtotal } = useCart();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const visible = cartCount > 0 && !pathname.startsWith('/admin') && pathname !== '/checkout';
+  const visible = cartCount > 0 && !pathname.startsWith('/admin') && !pathname.startsWith('/product/') && pathname !== '/checkout';
   useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => { if (cartCount === 0) setOpen(false); }, [cartCount]);
   useEffect(() => {

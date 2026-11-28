@@ -223,7 +223,7 @@ test('product detail buy preserves the page and dismisses the toast', async({pag
   await mock(page); await page.goto('/');
   await page.locator('.dm-product').filter({hasText:'Test Cotton Towel'}).first().locator('.dm-product-name').click();
   await expect(page.locator('h1')).toHaveText('Test Cotton Towel');
-  const buy=page.locator('.dm-purchase').getByRole('button',{name:'Buy Now',exact:true});
+  const buy=page.locator('.dm-detail .dm-purchase').getByRole('button',{name:'Buy Now',exact:true});
   await buy.scrollIntoViewIfNeeded();
   const before=await page.evaluate(()=>({url:location.href,y:scrollY}));
   await buy.click();

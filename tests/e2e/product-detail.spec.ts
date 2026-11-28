@@ -29,6 +29,7 @@ test("wallpaper installations show charges and both videos and retain the school
   await page.locator(".dm-product-name").getByText(wallpaper.name, { exact: true }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: wallpaper.name })).toBeVisible();
 
+  await page.getByText("Customer videos & installation", { exact: true }).click();
   const pricing = page.getByRole("region", { name: "Wallpaper installation charges" });
   await expect(pricing).toContainText("PKR 10 per sq ft");
   await expect(pricing).toContainText("One 10 × 10 ft wall costs PKR 1,000 in labour.");

@@ -1,7 +1,7 @@
 import { isPvcSheet, usePvcSizes } from "@/lib/pvc-sizes";
 import { sheetInventory, sheetDesigns } from "@/lib/sheet-inventory.js";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Heart, Minus, Plus, ArrowLeft } from "lucide-react";
 import { getProductAsync, useProducts, useCart, useFavourites } from "@/lib/shop";
 import { assertPurchasable, canPurchase } from "@/lib/product-availability";
@@ -52,11 +52,12 @@ function ProductMessage({ text }: { text: string }) {
 }
 function ProductPage() {
   const { product: p } = Route.useLoaderData(),
-    { addToCart } = useCart(),
+    { addToCart, cartCount, subtotal } = useCart(),
     { isFav, toggleFav } = useFavourites();
   const [cart, setCart] = useState(false),
     [qty, setQty] = useState(1),
     [busy, setBusy] = useState(false);
+  const optionsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setQty(1);
   }, [p.id]);
@@ -92,6 +93,26 @@ function ProductPage() {
         d,
       ),
   );
+  const purchaseControls = (
+    <>
+      <div className="dm-quantity">
+        <button type="button" aria-label="Decrease quantity" disabled={qty === 1 || busy}
+          onClick={() => setQty(q => Math.max(1, q - 1))}><Minus size={16} /></button>
+        <span aria-live="polite">{qty}</span>
+        <button type="button" aria-label="Increase quantity" disabled={busy || (linked && qty >= (variant?.available ?? 0))}
+          onClick={() => setQty(q => q + 1)}><Plus size={16} /></button>
+      </div>
+      <button type="button" className="dm-button" disabled={busy || (!available && !(linked && !variant && canPurchase(p)))}
+        onClick={() => {
+          if (linked && !variant) {
+            optionsRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
+            optionsRef.current?.querySelector("select")?.focus({ preventScroll: true });
+          } else void add();
+        }}>
+        {busy ? "Adding…" : !canPurchase(p) ? "Out of stock" : linked && !variant ? "Choose options" : !available ? "Unavailable" : "Buy Now"}
+      </button>
+    </>
+  );
   return (
     <div className="storefront dm-detail-page">
       <StoreHeader onOpenCart={() => setCart(true)} />
@@ -117,30 +138,15 @@ function ProductPage() {
                 <del>{formatPKR(p.original_price)}</del>
               ) : null}
             </div>
-            <>{linked && <label>Sheet size <select value={size} onChange={e => { setSize(e.target.value); setQty(1); }}>{sizes.map(row => <option key={row.size} value={row.size}>{row.size.replace("x"," × ")} inches</option>)}</select></label>}</>
+            <div ref={optionsRef} className="dm-product-options">
+            <>{linked && <label>Sheet size <select value={variant ? size : ""} onChange={e => { setSize(e.target.value); setQty(1); }}><option value="" disabled>Choose size</option>{sizes.map(row => <option key={row.size} value={row.size} disabled={row.available < 1}>{row.size.replace("x"," × ")} inches{row.available < 1 ? " — Sold out" : ""}</option>)}</select></label>}</>
             {decorative && <fieldset style={{border:0,padding:0,margin:'16px 0'}}><legend>Choose your design / ڈیزائن منتخب کریں</legend><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{sheetDesigns.map((d,i) => <button key={d.id} type="button" aria-pressed={designId === d.id} onClick={() => setDesignId(d.id)} style={{width:82,padding:4,border:designId === d.id ? '2px solid #49735b' : '1px solid #ddd',borderRadius:8}}><img src={p.gallery[i] || d.image} alt={d.label} loading="lazy" style={{width:'100%',aspectRatio:'1',objectFit:'cover'}}/><span>{d.label}</span></button>)}</div><p>36 × 60 inches / 3 × 5 feet · One sheet</p></fieldset>}
+            </div>
             <p className="dm-availability" role="status">
-              {linked && variant && canPurchase(p) ? variant.available + (decorative ? " available — shared stock for Center Table & Dastarkhwan" : " available") : available ? "In stock" : "Out of stock"}
+              {linked && variant && canPurchase(p) ? variant.available + (decorative ? " available — shared stock for Center Table & Dastarkhwan" : " available") : linked && !variant && canPurchase(p) ? "Select a sheet size" : available ? "In stock" : "Out of stock"}
             </p>
-            <p className="dm-description">{p.description}</p>
-            {isWallpaperPackage(p.id) && <WallpaperPackages product={p} />}
             <div className="dm-purchase">
-              <div className="dm-quantity">
-                <button
-                  aria-label="Decrease quantity"
-                  disabled={qty === 1}
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                >
-                  <Minus size={16} />
-                </button>
-                <span>{qty}</span>
-                <button aria-label="Increase quantity" disabled={linked && qty >= (variant?.available ?? 0)} onClick={() => setQty((q) => q + 1)}>
-                  <Plus size={16} />
-                </button>
-              </div>
-              <button className="dm-button" disabled={!available || busy} onClick={add}>
-                {busy ? "Adding…" : canPurchase(p) ? "Buy Now" : "Out of stock"}
-              </button>
+              {purchaseControls}
               <button
                 className="dm-icon dm-outline"
                 aria-label="Save to favourites"
@@ -150,8 +156,13 @@ function ProductPage() {
                 <Heart size={20} fill={isFav(p.id) ? "currentColor" : "none"} />
               </button>
             </div>
+            <div className="dm-product-accordions" key={p.id}>
+            {p.description && <details className="dm-product-details">
+              <summary>Description</summary>
+              <p className="dm-description">{p.description}</p>
+            </details>}
             {details.length > 0 && (
-              <details open className="dm-product-details">
+              <details className="dm-product-details">
                 <summary>Product details</summary>
                 <ul>
                   {details.map((d, i) => (
@@ -160,6 +171,10 @@ function ProductPage() {
                 </ul>
               </details>
             )}
+            {isWallpaperPackage(p.id) && <details className="dm-product-details">
+              <summary>Other wall sizes & packages</summary>
+              <WallpaperPackages product={p} />
+            </details>}
             <details className="dm-product-details">
               <summary>Delivery & returns</summary>
               <p>
@@ -168,10 +183,14 @@ function ProductPage() {
                 <Link to="/support">Contact Dawood Mart</Link>.
               </p>
             </details>
+            {decorative && <details className="dm-product-details"><summary>Installed photos</summary><p>Product styling photos supplied by Dawood Mart. These are not customer reviews. Table and accessories are not included.</p><div className="dm-installed-photos">{[...new Set([p.img,...p.gallery])].map((src,i) => <img key={src} src={src} alt={`Table sheet installed view ${i+1}`} loading="lazy" />)}</div></details>}
+            {hasWallpaperInstallations(p) && <details className="dm-product-details dm-installation-details">
+              <summary>Customer videos & installation</summary>
+              <WallpaperInstallations />
+            </details>}
+            </div>
           </div>
         </section>
-        {decorative && <section className="dm-section"><h2>Installed Photos</h2><p>Product styling photos supplied by Dawood Mart. These are not customer reviews. Table and accessories are not included.</p><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12}}>{[...new Set([p.img,...p.gallery])].map((src,i) => <img key={src} src={src} alt={`Table sheet installed view ${i+1}`} loading="lazy" style={{width:'100%',borderRadius:12}}/>)}</div></section>}
-        {hasWallpaperInstallations(p) && <WallpaperInstallations />}
         {related.some((r) => r.id !== p.id) && (
           <section className="dm-section">
             <div className="dm-section-heading">
@@ -194,6 +213,17 @@ function ProductPage() {
         )}
       </main>
       <SiteFooter />
+      <section className="dm-product-dock" aria-label="Product purchase">
+        <div className="dm-dock-product">
+          <span className="dm-dock-name">{name}</span>
+          <strong>{formatPKR((variant?.price ?? p.price) * qty)}</strong>
+          <span className="dm-dock-selection">{linked && variant ? `${size.replace("x", " × ")} inches${decorative ? ` · ${design.label}` : ""}` : `${qty} ${qty === 1 ? "item" : "items"}`}</span>
+        </div>
+        <div className="dm-purchase dm-dock-controls">{purchaseControls}</div>
+        {cartCount > 0 && <button type="button" className="dm-dock-cart" onClick={() => setCart(true)}>
+          <span>View Cart ({cartCount})</span><strong>{formatPKR(subtotal)}</strong>
+        </button>}
+      </section>
       <LazyCartDrawer open={cart} onClose={() => setCart(false)} />
     </div>
   );

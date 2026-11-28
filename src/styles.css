@@ -1891,3 +1891,52 @@ select.mt-select:active {
   .dm-quick-options { padding:8px; }
 }
 @media(prefers-reduced-motion:reduce) { .dm-cart { animation:none!important; transition:none!important; } }
+
+/* Product information stays compact; purchasing remains available while browsing details. */
+.dm-detail-page { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
+.dm-detail-page main { overflow: visible; }
+.dm-detail-page .dm-detail { gap: 5%; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+.dm-detail-page .dm-detail-copy { padding-top: 0; }
+.dm-detail-page .dm-detail h1 { font-size: clamp(24px, 2.5vw, 36px); line-height: 1.2; margin-bottom: 18px; }
+.dm-detail-page .dm-purchase { margin: 20px 0 28px; }
+.dm-product-options label { display: grid; gap: 8px; margin-top: 20px; font-size: 14px; }
+.dm-product-options select { min-height: 44px; padding: 10px; border: 1px solid var(--color-brand-line); background: white; font-size: 16px; }
+.dm-product-accordions { border-bottom: 1px solid var(--color-brand-line); }
+.dm-product-accordions .dm-product-details { padding: 0; font-size: 14px; }
+.dm-product-accordions summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 14px 0; font-size: 16px; font-weight: 600; list-style: none; }
+.dm-product-accordions summary::-webkit-details-marker { display: none; }
+.dm-product-accordions summary::after { content: '+'; font-size: 23px; font-weight: 400; }
+.dm-product-accordions details[open] > summary::after { content: '−'; }
+.dm-product-accordions details > :not(summary) { margin-bottom: 20px; }
+.dm-product-accordions .dm-description { margin-top: 0; padding-top: 0; font-size: 15px; line-height: 1.8; }
+.dm-installation-details .dm-section { padding: 20px 0; }
+.dm-installation-details h2 { font-size: 20px; }
+.dm-installed-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dm-installed-photos img { width: 100%; height: auto; }
+.dm-product-dock { position: fixed; z-index: 40; bottom: 0; left: 0; right: 0; display: flex; align-items: center; gap: 24px; padding: 14px max(4%, calc((100vw - 1472px) / 2)) calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-brand-line); background: var(--color-brand-paper); box-shadow: 0 -4px 24px #0000000d; }
+.dm-dock-product { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.dm-dock-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.dm-dock-product strong { font-size: 18px; }
+.dm-dock-selection { font-size: 13px; color: var(--color-brand-ink-soft); }
+.dm-product-dock .dm-dock-controls { margin: 0; flex: 0 0 330px; }
+.dm-product-dock .dm-button { font-size: 16px; font-weight: 600; }
+.dm-dock-cart { display: grid; gap: 4px; min-height: 48px; padding: 8px 16px; border: 1px solid var(--color-brand-line); font-size: 14px; }
+.dm-dock-cart strong { font-size: 13px; font-weight: 400; }
+body:has(.dm-product-dock) .dm-sourcing-launcher { bottom: calc(138px + env(safe-area-inset-bottom)); }
+html:has(.dm-product-dock) { scroll-padding-bottom: 150px; }
+@media (min-width: 768px) {
+  .dm-detail > .dm-gallery { position: sticky; top: 24px; align-self: start; }
+  .dm-detail .dm-gallery-stage { height: min(38vw, calc(100dvh - 270px)); aspect-ratio: auto; }
+}
+@media (max-width: 767px) {
+  .dm-product-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .dm-dock-name { display: none; }
+  .dm-dock-product strong { font-size: 16px; }
+  .dm-product-dock .dm-dock-controls { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+  .dm-dock-cart { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 6px; border: 0; padding: 0; font-size: 13px; }
+  .dm-dock-cart strong { font-size: 12px; }
+  .dm-product-dock .dm-quantity button { width: 44px; }
+  .dm-product-dock .dm-quantity span { min-width: 28px; }
+  .dm-detail-page .dm-purchase > .dm-button { font-size: 16px; }
+  .dm-detail-page .dm-detail-copy { padding-top: 20px; }
+}
