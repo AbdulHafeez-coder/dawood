@@ -1,12 +1,14 @@
 import { isPvcSheet, usePvcSizes } from "@/lib/pvc-sizes";
 import { sheetInventory, sheetDesigns } from "@/lib/sheet-inventory.js";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Heart, Minus, Plus, ArrowLeft } from "lucide-react";
 import { getProductAsync, useProducts, useCart, useFavourites } from "@/lib/shop";
 import { assertPurchasable, canPurchase } from "@/lib/product-availability";
 import { supabase } from "@/lib/supabase";
 import { customerCategory } from "@/lib/storefront-categories";
+import { useSettings } from "@/lib/settings";
+import { whatsappChatUrl } from "@/lib/whatsapp";
 import { formatPKR } from "@/lib/format";
 import { toast } from "sonner";
 import { StoreHeader } from "@/components/StoreHeader";
@@ -61,14 +63,16 @@ function ProductPage() {
   const [showPurchaseDock, setShowPurchaseDock] = useState(false);
   const inlinePurchaseRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const button = inlinePurchaseRef.current?.querySelector('.dm-button');
-    if (!button) return;
+    const controls = inlinePurchaseRef.current;
+    if (!controls) return;
     const observer = new IntersectionObserver(([entry]) => {
       setShowPurchaseDock(!entry.isIntersecting);
     });
-    observer.observe(button);
+    observer.observe(controls);
     return () => observer.disconnect();
   }, [p.id]);
+  const navigate = useNavigate();
+  const { whatsappNumber } = useSettings();
   const optionsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setQty(1);
@@ -84,14 +88,15 @@ function ProductPage() {
   const available = canPurchase(p) && (!linked || !!variant && qty <= variant.available);
   const name = p.display_name || p.name;
   const { products: related } = useProducts({ category: p.category, pageSize: 5 });
-  async function add() {
+  async function purchase(checkout: boolean) {
     if (busy || !available) return;
     setBusy(true);
     try {
       await assertPurchasable(supabase, [p.id]);
       const item = linked && variant ? { ...p, id: p.id + "::" + size + (decorative ? '::' + design.id : ''), price: variant.price, ...(decorative ? { img: p.gallery[sheetDesigns.indexOf(design)] || design.image } : {}) } : p;
       if (addToCart(item, qty, { baseId: p.id, baseName: name, ...(linked ? { variantSize: size, variantSizeLabel: size + " inches" } : {}), ...(decorative ? { variantColor: design.id, variantColorLabel: design.label } : {}) })) {
-        toast.success("Product added to cart successfully.", { duration: 2500 });
+        if (checkout) await navigate({ to: "/checkout" });
+        else toast.success("Product added to cart successfully.", { duration: 2500 });
       }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Unable to check availability. Please retry.");
@@ -114,15 +119,21 @@ function ProductPage() {
         <button type="button" aria-label="Increase quantity" disabled={busy || (linked && qty >= (variant?.available ?? 0))}
           onClick={() => setQty(q => q + 1)}><Plus size={16} /></button>
       </div>
-      <button type="button" className="dm-button" disabled={busy || (!available && !(linked && !variant && canPurchase(p)))}
-        onClick={() => {
-          if (linked && !variant) {
-            optionsRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
-            optionsRef.current?.querySelector("select")?.focus({ preventScroll: true });
-          } else void add();
-        }}>
-        {busy ? "Adding…" : !canPurchase(p) ? "Out of stock" : linked && !variant ? "Choose options" : !available ? "Unavailable" : "Buy Now"}
-      </button>
+      {linked && !variant && canPurchase(p) ? (
+        <button type="button" className="dm-button" onClick={() => {
+          optionsRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
+          optionsRef.current?.querySelector("select")?.focus({ preventScroll: true });
+        }}>Choose options</button>
+      ) : (
+        <>
+          {canPurchase(p) && <button type="button" className="dm-button dm-add-to-cart"
+            disabled={busy || !available} onClick={() => void purchase(false)}>Add to Cart</button>}
+          <button type="button" className="dm-button" disabled={busy || !available}
+            onClick={() => void purchase(true)}>
+            {!canPurchase(p) ? "Out of stock" : !available ? "Unavailable" : busy ? "Please wait…" : "Buy Now"}
+          </button>
+        </>
+      )}
     </>
   );
   return (
@@ -159,27 +170,27 @@ function ProductPage() {
             </p>
             <div className="dm-purchase" ref={inlinePurchaseRef}>
               {purchaseControls}
-              <button
-                className="dm-icon dm-outline"
-                aria-label="Save to favourites"
-                aria-pressed={isFav(p.id)}
-                onClick={() => toggleFav(p)}
-              >
+            </div>
+            <div className="dm-product-contact">
+              <a className="dm-button dm-whatsapp-chat" href={whatsappChatUrl(whatsappNumber)}
+                target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+              <button type="button" className="dm-icon dm-outline" aria-label="Save to favourites"
+                aria-pressed={isFav(p.id)} onClick={() => toggleFav(p)}>
                 <Heart size={20} fill={isFav(p.id) ? "currentColor" : "none"} />
               </button>
             </div>
+            {p.description && <div className="dm-product-description">
+              <h2>Description</h2>
+              <p className="dm-description">{p.description}</p>
+            </div>}
           </div>
         </section>
-        <Tabs key={p.id} defaultValue="description" className="dm-product-information">
+        <Tabs key={p.id} defaultValue="details" className="dm-product-information">
           <TabsList aria-label="Product information" className="dm-information-tabs">
-            <TabsTrigger value="description">Description</TabsTrigger>
             <TabsTrigger value="details">Details</TabsTrigger>
             <TabsTrigger value="delivery">Delivery</TabsTrigger>
             {(hasWallpaperInstallations(p) || decorative) && <TabsTrigger value="media">{hasWallpaperInstallations(p) ? 'Reviews' : 'Photos'}</TabsTrigger>}
           </TabsList>
-          <TabsContent value="description" className="dm-information-panel">
-            <p className="dm-description">{p.description || name}</p>
-          </TabsContent>
           <TabsContent value="details" className="dm-information-panel">
             {details.length > 0 ? <ul>{details.map((d, i) => <li key={i}>{d}</li>)}</ul> : <p>Contact us for more product information.</p>}
             {isWallpaperPackage(p.id) && <WallpaperPackages product={p} />}

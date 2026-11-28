@@ -4,12 +4,16 @@ import { getSettings } from "@/lib/settings";
 import { formatPKR } from "@/lib/format";
 import { deliveryOptions, deliverySummary, type DeliveryMethod } from "@/lib/fulfillment";
 
-function buildUrl(text: string) {
-  const raw = (getSettings().whatsappNumber || "").replace(/\D/g, "");
+export function whatsappChatUrl(whatsappNumber = getSettings().whatsappNumber) {
+  const raw = whatsappNumber.replace(/\D/g, "");
   // Pakistani local (11 digits, starts with 03) → 92XXXXXXXXXX
   const number =
     raw.length === 11 && raw.startsWith("03") ? `92${raw.slice(1)}` : raw || "923024201342";
-  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${number}`;
+}
+
+function buildUrl(text: string) {
+  return `${whatsappChatUrl()}?text=${encodeURIComponent(text)}`;
 }
 
 const money = (n: number) => formatPKR(n);

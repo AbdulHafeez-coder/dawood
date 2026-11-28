@@ -219,11 +219,11 @@ for (const method of ["Self Pickup", "inDrive Delivery", "Yango Delivery"]) {
   });
 }
 
-test('product detail buy preserves the page and dismisses the toast', async({page})=>{
+test('product detail Add to Cart preserves the page and dismisses the toast', async({page})=>{
   await mock(page); await page.goto('/');
   await page.locator('.dm-product').filter({hasText:'Test Cotton Towel'}).first().locator('.dm-product-name').click();
   await expect(page.locator('h1')).toHaveText('Test Cotton Towel');
-  const buy=page.locator('.dm-detail .dm-purchase').getByRole('button',{name:'Buy Now',exact:true});
+  const buy=page.locator('.dm-detail .dm-purchase').getByRole('button',{name:'Add to Cart',exact:true});
   await buy.scrollIntoViewIfNeeded();
   const before=await page.evaluate(()=>({url:location.href,y:scrollY}));
   await buy.click();
@@ -233,6 +233,11 @@ test('product detail buy preserves the page and dismisses the toast', async({pag
   expect(Math.abs(await page.evaluate(()=>scrollY)-before.y)).toBeLessThan(5);
   await expect(page.getByText('Product added to cart successfully.',{exact:true})).toHaveCount(0,{timeout:5000});
   await expect(page.getByRole('button',{name:"Can't Find What You Need?"})).toBeVisible();
+  await page.locator('.dm-detail .dm-purchase').getByRole('button',{name:'Buy Now',exact:true}).click();
+  await expect(page).toHaveURL(/\/checkout$/);
+  await expect(page.locator('.dm-checkout')).toContainText('Test Cotton Towel');
+  await expect(page.locator('.dm-checkout')).toContainText('Qty: 2');
+
 });
 
 
