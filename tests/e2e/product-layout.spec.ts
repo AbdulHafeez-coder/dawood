@@ -9,7 +9,7 @@ const product = {
   in_stock: true, is_active: true,
 };
 
-for (const width of [320, 390, 1280]) test(`purchase stays available with expandable details at ${width}`, async ({ page }) => {
+for (const width of [320, 390, 1280]) test(`purchase follows button visibility with full-width tabs at ${width}`, async ({ page }) => {
   await page.setViewportSize({ width, height: 844 });
   await page.route("**/rest/v1/**", async route => {
     if (route.request().method() !== "GET") throw new Error("No backend writes in layout tests");
@@ -21,21 +21,22 @@ for (const width of [320, 390, 1280]) test(`purchase stays available with expand
   await page.locator(".dm-product-name").getByText(product.name, { exact: true }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: product.name })).toBeVisible();
   const dock = page.getByRole("region", { name: "Product purchase" });
-  await expect(dock.getByRole("button", { name: "Buy Now", exact: true })).toBeVisible();
-  await expect(page.getByText("Washable surface", { exact: true })).toBeHidden();
-  await expect(page.getByText("Wallpaper care and coverage information 1.", { exact: false })).toBeHidden();
-  await page.getByText("Description", { exact: true }).click();
-  await expect(page.locator(".dm-description")).toBeVisible();
-  await page.locator(".dm-description").evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + scrollY + 300));
+  const inlineBuy = page.locator('.dm-detail .dm-purchase').getByRole('button', { name: 'Buy Now', exact: true });
+  await inlineBuy.scrollIntoViewIfNeeded();
+  await expect(dock).toHaveCount(0);
+  const tabs = page.getByRole('tablist', { name: 'Product information' });
+  await expect(tabs.getByRole('tab')).toHaveCount(4);
+  expect(await tabs.evaluate(el => !!el.closest('.dm-detail'))).toBe(false);
+  await page.getByRole('tab', { name: 'Details', exact: true }).click();
+  await expect(page.getByText('Washable surface', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Delivery', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'returns policy' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Description', exact: true }).click();
+  await page.locator('.dm-description').evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + scrollY + 300));
+  await expect(dock).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   const dockBox = await dock.boundingBox();
   expect(dockBox!.y + dockBox!.height).toBeLessThanOrEqual(845);
-  if (width > 767) {
-    const gallery = await page.getByRole("region", { name: "Product gallery" }).boundingBox();
-    expect(gallery!.y).toBeGreaterThanOrEqual(0);
-    expect(gallery!.y).toBeLessThan(60);
-    expect(gallery!.y + gallery!.height).toBeLessThan(dockBox!.y);
-  }
   await dock.getByRole("button", { name: "Increase quantity", exact: true }).click();
   const before = await page.evaluate(() => ({ url: location.href, scroll: scrollY }));
   await dock.getByRole("button", { name: "Buy Now", exact: true }).click();
@@ -47,9 +48,14 @@ for (const width of [320, 390, 1280]) test(`purchase stays available with expand
   await dock.getByRole("button", { name: /View Cart/ }).click();
   await expect(page.getByRole("dialog")).toContainText(product.name);
   await page.getByRole("button", { name: "Continue Shopping", exact: true }).click();
-  await page.getByText("Customer videos & installation", { exact: true }).click();
+  await page.getByRole("tab", { name: "Reviews", exact: true }).click();
   await expect(page.getByRole("region", { name: "Customer video reviews", exact: true })).toBeVisible();
-  await dock.screenshot({ path: `scratch/product-purchase-${width}.png` });
+  await inlineBuy.scrollIntoViewIfNeeded();
+  await expect(dock).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Description', exact: true }).click();
+  await page.locator('.dm-description').evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + scrollY + 300));
+  await expect(dock).toBeVisible();
+  await page.screenshot({ path: `scratch/product-purchase-${width}.png` });
 });
 
 test("fixed purchase bar guides customers to an available sheet size", async ({ page }) => {
@@ -68,6 +74,7 @@ test("fixed purchase bar guides customers to an available sheet size", async ({ 
   await expect(size).toBeFocused();
   await expect(size).toHaveValue("");
   await size.selectOption("45x90");
+  await page.locator('.dm-description').evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + scrollY + 300));
   await expect(dock).toContainText("PKR 1,200");
   await dock.getByRole("button", { name: "Buy Now", exact: true }).click();
   await dock.getByRole("button", { name: /View Cart/ }).click();

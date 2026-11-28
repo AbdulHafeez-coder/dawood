@@ -13,6 +13,7 @@ import { StoreHeader } from "@/components/StoreHeader";
 import { ProductGallery } from "@/components/ProductGallery";
 import { WallpaperPackages, isWallpaperPackage } from "@/components/WallpaperPackages";
 import { WallpaperInstallations, hasWallpaperInstallations } from "@/components/WallpaperInstallations";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LazyCartDrawer } from "@/components/LazyCartDrawer";
@@ -57,6 +58,17 @@ function ProductPage() {
   const [cart, setCart] = useState(false),
     [qty, setQty] = useState(1),
     [busy, setBusy] = useState(false);
+  const [showPurchaseDock, setShowPurchaseDock] = useState(false);
+  const inlinePurchaseRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const button = inlinePurchaseRef.current?.querySelector('.dm-button');
+    if (!button) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowPurchaseDock(!entry.isIntersecting);
+    });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [p.id]);
   const optionsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setQty(1);
@@ -145,7 +157,7 @@ function ProductPage() {
             <p className="dm-availability" role="status">
               {linked && variant && canPurchase(p) ? variant.available + (decorative ? " available — shared stock for Center Table & Dastarkhwan" : " available") : linked && !variant && canPurchase(p) ? "Select a sheet size" : available ? "In stock" : "Out of stock"}
             </p>
-            <div className="dm-purchase">
+            <div className="dm-purchase" ref={inlinePurchaseRef}>
               {purchaseControls}
               <button
                 className="dm-icon dm-outline"
@@ -156,41 +168,32 @@ function ProductPage() {
                 <Heart size={20} fill={isFav(p.id) ? "currentColor" : "none"} />
               </button>
             </div>
-            <div className="dm-product-accordions" key={p.id}>
-            {p.description && <details className="dm-product-details">
-              <summary>Description</summary>
-              <p className="dm-description">{p.description}</p>
-            </details>}
-            {details.length > 0 && (
-              <details className="dm-product-details">
-                <summary>Product details</summary>
-                <ul>
-                  {details.map((d, i) => (
-                    <li key={i}>{d}</li>
-                  ))}
-                </ul>
-              </details>
-            )}
-            {isWallpaperPackage(p.id) && <details className="dm-product-details">
-              <summary>Other wall sizes & packages</summary>
-              <WallpaperPackages product={p} />
-            </details>}
-            <details className="dm-product-details">
-              <summary>Delivery & returns</summary>
-              <p>
-                View our <Link to="/shipping">delivery information</Link> and{" "}
-                <Link to="/returns">returns policy</Link>. Need help?{" "}
-                <Link to="/support">Contact Dawood Mart</Link>.
-              </p>
-            </details>
-            {decorative && <details className="dm-product-details"><summary>Installed photos</summary><p>Product styling photos supplied by Dawood Mart. These are not customer reviews. Table and accessories are not included.</p><div className="dm-installed-photos">{[...new Set([p.img,...p.gallery])].map((src,i) => <img key={src} src={src} alt={`Table sheet installed view ${i+1}`} loading="lazy" />)}</div></details>}
-            {hasWallpaperInstallations(p) && <details className="dm-product-details dm-installation-details">
-              <summary>Customer videos & installation</summary>
-              <WallpaperInstallations />
-            </details>}
-            </div>
           </div>
         </section>
+        <Tabs key={p.id} defaultValue="description" className="dm-product-information">
+          <TabsList aria-label="Product information" className="dm-information-tabs">
+            <TabsTrigger value="description">Description</TabsTrigger>
+            <TabsTrigger value="details">Details</TabsTrigger>
+            <TabsTrigger value="delivery">Delivery</TabsTrigger>
+            {(hasWallpaperInstallations(p) || decorative) && <TabsTrigger value="media">{hasWallpaperInstallations(p) ? 'Reviews' : 'Photos'}</TabsTrigger>}
+          </TabsList>
+          <TabsContent value="description" className="dm-information-panel">
+            <p className="dm-description">{p.description || name}</p>
+          </TabsContent>
+          <TabsContent value="details" className="dm-information-panel">
+            {details.length > 0 ? <ul>{details.map((d, i) => <li key={i}>{d}</li>)}</ul> : <p>Contact us for more product information.</p>}
+            {isWallpaperPackage(p.id) && <WallpaperPackages product={p} />}
+          </TabsContent>
+          <TabsContent value="delivery" className="dm-information-panel">
+            <p>View our <Link to="/shipping">delivery information</Link> and{' '}
+              <Link to="/returns">returns policy</Link>. Need help?{' '}
+              <Link to="/support">Contact Dawood Mart</Link>.</p>
+          </TabsContent>
+          {(hasWallpaperInstallations(p) || decorative) && <TabsContent value="media" className="dm-information-panel dm-installation-details">
+            {decorative && <><p>Product styling photos supplied by Dawood Mart. These are not customer reviews. Table and accessories are not included.</p><div className="dm-installed-photos">{[...new Set([p.img,...p.gallery])].map((src,i) => <img key={src} src={src} alt={`Table sheet installed view ${i+1}`} loading="lazy" />)}</div></>}
+            {hasWallpaperInstallations(p) && <WallpaperInstallations />}
+          </TabsContent>}
+        </Tabs>
         {related.some((r) => r.id !== p.id) && (
           <section className="dm-section">
             <div className="dm-section-heading">
@@ -213,7 +216,7 @@ function ProductPage() {
         )}
       </main>
       <SiteFooter />
-      <section className="dm-product-dock" aria-label="Product purchase">
+      {showPurchaseDock && <section className="dm-product-dock" aria-label="Product purchase">
         <div className="dm-dock-product">
           <span className="dm-dock-name">{name}</span>
           <strong>{formatPKR((variant?.price ?? p.price) * qty)}</strong>
@@ -223,7 +226,7 @@ function ProductPage() {
         {cartCount > 0 && <button type="button" className="dm-dock-cart" onClick={() => setCart(true)}>
           <span>View Cart ({cartCount})</span><strong>{formatPKR(subtotal)}</strong>
         </button>}
-      </section>
+      </section>}
       <LazyCartDrawer open={cart} onClose={() => setCart(false)} />
     </div>
   );
