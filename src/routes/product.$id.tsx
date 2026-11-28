@@ -140,7 +140,7 @@ function ProductPage() {
     <div className="storefront dm-detail-page">
       <StoreHeader onOpenCart={() => setCart(true)} />
       <main>
-        <div className="dm-breadcrumb">
+        <nav className="dm-breadcrumb" aria-label="Breadcrumb">
           <Link to="/">
             <ArrowLeft size={16} />
             Shop
@@ -149,11 +149,10 @@ function ProductPage() {
           <a href={(decorative || p.category === "Wall paper sheets") ? `/category/sheets?sub=${encodeURIComponent(p.tagline)}#shop` : `/?category=${encodeURIComponent(customerCategory(p.category))}#shop`}>
             {(decorative || p.category === "Wall paper sheets") ? `Sheets / ${p.tagline}` : customerCategory(p.category)}
           </a>
-        </div>
+        </nav>
         <section className="dm-detail">
           <ProductGallery key={p.id + (decorative ? designId : '')} images={decorative ? [p.gallery[sheetDesigns.indexOf(design)] || design.image, p.img, ...p.gallery] : [p.img, ...(p.gallery ?? [])]} video={p.video} name={name} />
           <div className="dm-detail-copy">
-            <p className="dm-eyebrow">MADE FOR YOUR EVERYDAY</p>
             <h1>{name}</h1>
             <div className="dm-price">
               <strong>{formatPKR(variant?.price ?? p.price)}</strong>
@@ -207,7 +206,7 @@ function ProductPage() {
           </TabsContent>}
         </Tabs>
         {related.some((r) => r.id !== p.id) && (
-          <section className="dm-section">
+          <section className="dm-section dm-related-products">
             <div className="dm-section-heading">
               <h2>A little more to discover.</h2>
             </div>

@@ -695,33 +695,29 @@ select.mt-select:active {
   background: #394431;
   color: #fff;
   text-align: center;
-  padding: 9px 16px;
+  padding: 5px 16px;
   font-size: 11px;
   letter-spacing: 0.04em;
 }
-.dm-delivery-bar {
-  padding: 0 4%;
-  border-bottom: 1px solid var(--color-brand-line);
-  background: var(--color-brand-paper);
-}
+.dm-header-tools { display: contents; }
 .dm-delivery-trigger {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 44px;
+  padding: 0 8px;
   color: var(--color-brand-primary);
+  white-space: nowrap;
   font-size: 0.875rem;
 }
-.dm-delivery-trigger strong {
-  margin-left: 4px;
-  color: var(--color-brand-ink);
-}
-.dm-delivery-trigger:hover strong { text-decoration: underline; }
+.dm-delivery-trigger strong { font-weight: 600; }
+.dm-delivery-trigger:hover { background: #f0f1eb; }
 .dm-header {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 17px 4%;
+  gap: 16px;
+  padding: 8px 4%;
   background: #fff;
   border-bottom: 1px solid #e6e6df;
   position: relative;
@@ -738,7 +734,7 @@ select.mt-select:active {
 }
 .dm-wordmark img {
   max-width: 180px;
-  max-height: 48px;
+  max-height: 44px;
   object-fit: contain;
 }
 .dm-wordmark-dot {
@@ -1024,6 +1020,7 @@ select.mt-select:active {
   line-height: 1.3;
 }
 .dm-shop {
+  padding-top: clamp(24px, 3vw, 40px);
   border-top: 1px solid #deded5;
   scroll-margin-top: 24px;
 }
@@ -1290,8 +1287,10 @@ select.mt-select:active {
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 26px 4%;
-  font-size: 11px;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 4px 4%;
+  font-size: 13px;
 }
 .dm-breadcrumb a {
   display: flex;
@@ -1303,7 +1302,7 @@ select.mt-select:active {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 7%;
-  padding: 0 4% 70px;
+  padding: 0 4% 24px;
   max-width: 1600px;
   margin: auto;
 }
@@ -1438,8 +1437,9 @@ select.mt-select:active {
     display: flex;
   }
   .dm-header {
-    gap: 15px;
+    gap: 8px;
   }
+  .dm-header .dm-wordmark img { max-width: 140px; }
   .dm-hero {
     min-height: 510px;
   }
@@ -1450,18 +1450,16 @@ select.mt-select:active {
 @media (max-width: 767px) {
   .dm-header {
     display: grid;
-    grid-template-columns: 32px 1fr auto;
-    gap: 10px 8px;
-    padding: 12px 16px 14px;
-  }
-  .dm-menu {
-    width: 32px;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 4px 6px;
+    padding: 4px 12px 8px;
   }
   .dm-wordmark {
     font-size: 24px;
   }
   .dm-wordmark img {
-    max-width: 140px;
+    max-width: min(140px, 100%);
+    height: 38px;
   }
   .dm-header-actions {
     gap: 0;
@@ -1469,16 +1467,21 @@ select.mt-select:active {
   .dm-account {
     display: none;
   }
-  .dm-search {
-    grid-column: 1/-1;
+  .dm-header-tools {
+    display: flex;
+    gap: 4px;
+    grid-column: 1 / -1;
     grid-row: 2;
-    width: 100%;
-    max-width: none;
-    margin: 0;
+    min-width: 0;
   }
+  .dm-header-tools .dm-search { position: static; max-width: none; margin: 0; }
+  .dm-header-tools .dm-search form { padding-left: 8px; gap: 6px; }
+  .dm-header-tools .dm-search form > svg { flex-shrink: 0; }
+  .dm-header-tools .dm-suggestions { inset: 100% 12px auto; }
+  .dm-delivery-trigger { gap: 4px; padding-inline: 4px; font-size: 0.8125rem; }
   .dm-announcement {
     font-size: 10px;
-    padding: 8px;
+    padding: 4px 8px;
   }
   .dm-hero {
     display: flex;
@@ -1550,6 +1553,7 @@ select.mt-select:active {
     border: 0;
     background: transparent;
   }
+  .dm-shop { padding-top: 24px; }
   .dm-shop > .dm-section-heading {
     flex-direction: column;
     gap: 12px;
@@ -1616,12 +1620,12 @@ select.mt-select:active {
     gap: 6px;
   }
   .dm-breadcrumb {
-    padding: 12px 16px;
-    font-size: 10px;
+    padding: 0 16px;
+    font-size: 12px;
   }
   .dm-detail {
     display: block;
-    padding: 0 16px 38px;
+    padding: 0 16px 16px;
   }
   .dm-detail-copy {
     padding-top: 22px;
@@ -1892,6 +1896,9 @@ select.mt-select:active {
 }
 @media(prefers-reduced-motion:reduce) { .dm-cart { animation:none!important; transition:none!important; } }
 
+.dm-detail-page .dm-announcement { display: none; }
+.dm-detail-page .dm-related-products { padding-block: 24px 40px; }
+
 /* Product information stays compact; purchasing remains available while browsing details. */
 .dm-detail-page { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
 .dm-detail-page main { overflow: visible; }
@@ -1922,11 +1929,11 @@ select.mt-select:active {
 .dm-product-description .dm-description { margin: 8px 0 0; }
 .dm-product-options label { display: grid; gap: 8px; margin-top: 20px; font-size: 14px; }
 .dm-product-options select { min-height: 44px; padding: 10px; border: 1px solid var(--color-brand-line); background: white; font-size: 16px; }
-.dm-product-information { margin: 24px auto 48px; width: 92%; max-width: 1472px; }
+.dm-product-information { margin: 12px auto 16px; width: 92%; max-width: 1472px; }
 .dm-product-information .dm-information-tabs { display: flex; justify-content: center; height: auto; border-radius: 0; border-bottom: 1px solid var(--color-brand-line); background: transparent; padding: 0; gap: 24px; }
 .dm-information-tabs [role="tab"] { min-height: 48px; padding: 12px 16px; border-radius: 0; border-bottom: 2px solid transparent; font-size: 15px; }
 .dm-information-tabs [role="tab"][data-state="active"] { border-bottom-color: var(--color-brand-primary); color: var(--color-brand-primary); background: transparent; box-shadow: none; }
-.dm-information-panel { padding: 28px 0; font-size: 15px; line-height: 1.8; }
+.dm-information-panel { padding: 20px 0; font-size: 15px; line-height: 1.8; }
 .dm-information-panel > ul { padding-left: 20px; list-style: disc; }
 .dm-information-panel > p a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) {
@@ -1963,5 +1970,7 @@ html:has(.dm-product-dock) { scroll-padding-bottom: 150px; }
   .dm-product-dock .dm-quantity button { width: 44px; }
   .dm-product-dock .dm-quantity span { min-width: 28px; }
   .dm-detail-page .dm-purchase > .dm-button { font-size: 13px; }
-  .dm-detail-page .dm-detail-copy { padding-top: 20px; }
+  .dm-detail-page .dm-detail-copy { padding-top: 16px; }
+  .dm-detail .dm-thumbnails { gap: 8px; padding-block: 8px; }
+  .dm-detail .dm-thumbnails button { width: 56px; height: 56px; }
 }

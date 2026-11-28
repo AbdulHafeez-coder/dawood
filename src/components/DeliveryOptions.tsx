@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
-import { Bike, MapPin, Store, Truck } from "lucide-react";
+import { Bike, ChevronDown, MapPin, Store, Truck } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -71,6 +71,7 @@ const fieldStyle = "mt-1.5 w-full border border-brand-line bg-brand-paper px-3 p
 
 export function DeliveryPicker({ pickupAddress }: { pickupAddress: string }) {
   const preferredMethod = useDeliveryMethod();
+  const methodLabelId = useId();
   const [open, setOpen] = useState(false);
   const [method, setMethod] = useState<DeliveryMethod>("home");
   const [city, setCity] = useState("");
@@ -99,15 +100,14 @@ export function DeliveryPicker({ pickupAddress }: { pickupAddress: string }) {
 
   return (
     <Sheet open={open} onOpenChange={changeOpen}>
-      <div className="dm-delivery-bar">
-        <SheetTrigger asChild>
-          <button type="button" aria-label="Delivery options" className="dm-delivery-trigger">
-            <MapPin size={20} aria-hidden="true" />
-            <span>Delivery options</span>
-            <strong>{deliveryOptions[preferredMethod].label}</strong>
-          </button>
-        </SheetTrigger>
-      </div>
+      <SheetTrigger asChild>
+        <button type="button" aria-label="Delivery options" aria-describedby={methodLabelId}
+          className="dm-delivery-trigger">
+          <MapPin size={17} aria-hidden="true" />
+          <strong id={methodLabelId}>{deliveryOptions[preferredMethod].label}</strong>
+          <ChevronDown size={14} aria-hidden="true" />
+        </button>
+      </SheetTrigger>
       <SheetContent
         side="right"
         className="w-full max-w-md overflow-y-auto bg-brand-canvas text-brand-ink sm:max-w-md"

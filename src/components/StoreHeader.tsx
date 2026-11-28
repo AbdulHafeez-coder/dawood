@@ -48,12 +48,16 @@ export function StoreHeader({
           <button onClick={() => setMenu(true)}>Shop by category</button>
           <a href="/#shop">Shop all</a>
         </nav>
-        <SearchAutocomplete
-          query={query}
-          onQueryChange={setQuery}
-          onSearchSubmit={() => browse("", query)}
-          onSelectCategory={(c) => browse(c)}
-        />
+        <div className="dm-header-tools">
+          <SearchAutocomplete
+            placeholder="Search"
+            query={query}
+            onQueryChange={setQuery}
+            onSearchSubmit={() => browse("", query)}
+            onSelectCategory={(c) => browse(c)}
+          />
+          <DeliveryPicker pickupAddress={settings.address} />
+        </div>
         <nav className="dm-header-actions" aria-label="Your shopping">
           <Link className="dm-icon dm-account" to="/orders" aria-label="Your orders">
             <UserRound size={22} />
@@ -72,7 +76,6 @@ export function StoreHeader({
           </button>
         </nav>
       </header>
-      <DeliveryPicker pickupAddress={settings.address} />
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="left" className="dm-menu-panel overflow-y-auto">
           <SheetHeader>
