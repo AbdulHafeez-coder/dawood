@@ -163,7 +163,7 @@
   outline-offset: 5px;
 }
 #shop {
-  scroll-margin-top: 100px;
+  scroll-margin-top: 16px;
 }
 @media (max-width: 767px) {
   .dm-collection-nav {
@@ -497,4 +497,41 @@
 @media (max-width: 767px) {
   .dm-category-hero > .dm-category-art,
   .dm-category-hero > .dm-category-custom { aspect-ratio: 1.85; }
+}
+
+.dm-category-summary { padding-top: 24px; padding-bottom: 18px; }
+.dm-catalog-breadcrumb { display: flex; gap: 8px; font-size: 13px; color: var(--color-brand-ink-soft); }
+.dm-catalog-breadcrumb a:hover { text-decoration: underline; }
+.dm-category-summary h1,
+.dm-shop h1 { font-size: clamp(30px, 4vw, 48px); font-weight: 600; line-height: 1.1; letter-spacing: -.035em; }
+.dm-category-summary h1 { margin-top: 12px; }
+.dm-category-types { display: grid; justify-items: start; gap: 12px; margin-top: 16px; }
+.dm-category-type-group h2 { margin-bottom: 4px; color: var(--color-brand-ink-soft); font-size: 13px; font-weight: 600; }
+.dm-category-type-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.dm-category-type { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 12px; border: 1px solid var(--color-brand-line); border-radius: var(--dm-radius-control); background: var(--color-brand-paper); font-size: 14px; }
+.dm-category-type:hover { border-color: var(--color-brand-primary); }
+.dm-category-type[aria-current] { border-color: var(--color-brand-primary); background: var(--color-brand-primary); color: var(--color-brand-paper); }
+.dm-category-summary + .dm-shop { padding-top: 16px; }
+.dm-category-summary + .dm-shop > .dm-section-heading { margin-bottom: 10px; }
+
+.dm-category-type-picker { display: none; }
+@media (max-width: 767px) {
+  .dm-category-types { display: none; }
+  .dm-category-type-picker {
+    display: grid;
+    gap: 6px;
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .dm-category-type-picker select {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--color-brand-line);
+    border-radius: var(--dm-radius-control);
+    background: var(--color-brand-paper);
+    padding-inline: 10px;
+    font-size: 16px;
+    font-weight: 400;
+  }
 }

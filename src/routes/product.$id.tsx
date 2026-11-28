@@ -45,7 +45,7 @@ function ProductMessage({ text }: { text: string }) {
     <div className="storefront">
       <main className="dm-empty">
         <h1>{text}</h1>
-        <Link to="/" className="dm-button">
+        <Link to="/shop" className="dm-button">
           Back to shop
         </Link>
       </main>
@@ -141,12 +141,12 @@ function ProductPage() {
       <StoreHeader onOpenCart={() => setCart(true)} />
       <main>
         <nav className="dm-breadcrumb" aria-label="Breadcrumb">
-          <Link to="/">
+          <Link to="/shop">
             <ArrowLeft size={16} />
             Shop
           </Link>
           <span>/</span>
-          <a href={(decorative || p.category === "Wall paper sheets") ? `/category/sheets?sub=${encodeURIComponent(p.tagline)}#shop` : `/?category=${encodeURIComponent(customerCategory(p.category))}#shop`}>
+          <a href={(decorative || p.category === "Wall paper sheets") ? `/category/sheets?sub=${encodeURIComponent(p.tagline)}#shop` : `/shop?category=${encodeURIComponent(customerCategory(p.category))}`}>
             {(decorative || p.category === "Wall paper sheets") ? `Sheets / ${p.tagline}` : customerCategory(p.category)}
           </a>
         </nav>

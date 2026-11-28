@@ -122,7 +122,7 @@ function CheckoutPage() {
         <h1 className="text-2xl font-semibold mb-4 text-black">Your cart is empty</h1>
         <p className="text-black/60 mb-6">Looks like you haven't added anything to your cart yet.</p>
         <button
-          onClick={() => navigate({ to: "/" })}
+          onClick={() => navigate({ to: "/shop" })}
           className="dm-button"
         >
           Continue Shopping
@@ -139,7 +139,7 @@ function CheckoutPage() {
           <button
             onClick={() => {
               if (step === "review") setStep("info");
-              else navigate({ to: "/" });
+              else navigate({ to: "/shop" });
             }}
             aria-label={step === "review" ? "Back to delivery information" : "Back to shop"}
             className="dm-icon -ml-2"

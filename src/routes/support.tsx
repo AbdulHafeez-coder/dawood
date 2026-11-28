@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MessageCircle, Mail, MapPin, Clock } from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SourcingWidget } from "@/components/SourcingWidget";
 import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/support")({
@@ -72,6 +73,12 @@ function SupportPage() {
           </a>
 
         </div>
+
+        <section id="product-request" className="dm-surface mb-8 scroll-mt-24 p-6 md:p-8">
+          <h2 className="mb-2 text-xl font-semibold">Product requests</h2>
+          <p className="mb-4 text-sm text-black/70">Tell us what you’re looking for or upload a photo.</p>
+          <SourcingWidget />
+        </section>
 
         {/* Location & Hours */}
         <div className="dm-surface p-6 md:p-8">

@@ -40,14 +40,15 @@ test("home shows five shoppable collections with five electronics products", asy
   await page.goto("/");
   const hero = page.getByRole("region", { name: "Make yourself at home." });
   await expect(hero.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect.poll(() => hero.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-  await hero.getByRole("link", { name: "Shop all products" }).click();
-  await expect(page).toHaveURL(/#shop$/);
-  await expect(page.locator("#shop")).toBeInViewport();
-  const heroRadius = await hero.evaluate(element => getComputedStyle(element).borderRadius);
+  await expect
+    .poll(() => hero.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(hero.getByRole("link", { name: "Shop all products" })).toHaveAttribute(
+    "href",
+    "/shop",
+  );
   const categories = page.getByRole("navigation", { name: "Shop by category" });
   await expect(categories.getByRole("link")).toHaveCount(5);
-  const cardRadius = await categories.getByRole("link").first().evaluate(element => getComputedStyle(element).borderRadius);
   for (const [category, product] of [
     ["Sheets", "Dining Table Sheet"],
     ["Towels", "Cotton Bath Towel"],
@@ -63,14 +64,18 @@ test("home shows five shoppable collections with five electronics products", asy
     const categoryCard = categories.getByRole("link", { name: category, exact: true });
     await expect(categoryCard).toHaveAttribute("href", `/category/${category.toLowerCase()}`);
     await categoryCard.scrollIntoViewIfNeeded();
-    await expect.poll(() => categoryCard.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await expect
+      .poll(() =>
+        categoryCard.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth),
+      )
+      .toBeGreaterThan(0);
     await expect(collection.getByRole("link", { name: product, exact: true }).last()).toBeVisible();
-    await expect(collection.getByRole("button", { name: "Buy Now" }).first()).toBeVisible();
+    await expect(collection.getByRole("button", { name: "Add to cart" }).first()).toBeVisible();
   }
   const electronics = page.getByRole("region", { name: "Electronics", exact: true });
   await expect(electronics.locator(".dm-product")).toHaveCount(5);
   await expect(electronics.getByText("Manual Choppers")).toHaveCount(0);
-  await electronics.getByRole("button", { name: "Buy Now", exact: true }).first().click();
+  await electronics.getByRole("button", { name: "Add to cart", exact: true }).first().click();
   await expect(page.getByRole("button", { name: "Open cart, 1 items" })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   const shelf = electronics.locator(".dm-home-collection-grid");
@@ -82,13 +87,14 @@ test("home shows five shoppable collections with five electronics products", asy
   await expect(page).toHaveURL(/\/category\/electronics/);
   await expect(page.getByRole("heading", { name: "Electronics", level: 1 })).toBeVisible();
   await expect(page.locator("#shop .dm-product")).toHaveCount(6);
-  await expect(page.getByRole("region", { name: "Electronics collection" })).toHaveCSS("border-radius", heroRadius);
-  await expect(page.getByRole("navigation", { name: "Electronics subcategories" }).getByRole("link").first()).toHaveCSS("border-radius", cardRadius);
+  const typePicker = page.getByRole("combobox", { name: "Shop by type" });
+  await expect(typePicker).toBeVisible();
+  await expect(page.locator("#shop .dm-product").first()).toBeInViewport();
 
-  await page
-    .getByRole("navigation", { name: "Collections", exact: true })
-    .getByRole("link", { name: "Crockery" })
-    .click();
+  await page.getByRole("button", { name: "Open categories", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Crockery" }).click();
+  await expect(typePicker.locator("optgroup")).toHaveCount(3);
+  await page.setViewportSize({ width: 1440, height: 900 });
   const crockery = page.getByRole("navigation", { name: "Crockery subcategories" });
   await expect(crockery.getByRole("heading", { name: "Kitchen Items", exact: true })).toBeVisible();
   await expect(

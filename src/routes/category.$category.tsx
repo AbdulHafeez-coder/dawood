@@ -1,8 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { taxonomyGroups } from "@/lib/category-taxonomy.js";
-import { Index, Route as HomeRoute } from "./index";
+import { StoreCatalog } from "@/components/StoreCatalog";
+import { validateCatalogSearch } from "@/lib/catalog-search";
 export const Route = createFileRoute("/category/$category")({
-  validateSearch: HomeRoute.options.validateSearch,
+  validateSearch: validateCatalogSearch,
   beforeLoad: ({ params }) => {
     if (
       params.category !== "gadgets" &&
@@ -10,10 +11,16 @@ export const Route = createFileRoute("/category/$category")({
     )
       throw notFound();
   },
+  head: ({ params }) => ({ meta: [{ title: categoryName(params.category) + " — Dawood Mart" }] }),
   component: CategoryPage,
 });
+function categoryName(category: string) {
+  return category === "gadgets"
+    ? "Household"
+    : category.charAt(0).toUpperCase() + category.slice(1);
+}
+
 function CategoryPage() {
   const { category } = Route.useParams();
-  const name = category === "gadgets" ? "Household" : category[0].toUpperCase() + category.slice(1);
-  return <Index fixedCategory={name} />;
+  return <StoreCatalog fixedCategory={categoryName(category)} />;
 }

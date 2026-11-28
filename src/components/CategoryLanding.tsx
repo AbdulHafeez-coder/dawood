@@ -1,18 +1,6 @@
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  Utensils,
-  Coffee,
-  GlassWater,
-  CookingPot,
-  Package,
-  Wrench,
-  Container,
-  Brush,
-  Zap,
-  Archive,
-  House,
-} from "lucide-react";
+import type { CatalogSearch } from "@/lib/catalog-search";
 import {
   crockeryBrowseGroups,
   findTaxonomy,
@@ -22,81 +10,9 @@ import {
 import { publicProducts } from "@/lib/product-queries";
 import { supabase } from "@/lib/supabase";
 import { rowToProduct, type Product } from "@/lib/shop";
-import { StoreImage } from "./StoreImage";
+import { useMounted } from "./skeletons";
 import "./category-landing.css";
 
-export const collections: Record<string, { title: string; intro: string }> = {
-  Sheets: {
-    title: "A fresh layer of living.",
-    intro: "Table coverings, protective sheets and wallpaper for your everyday spaces.",
-  },
-  Towels: {
-    title: "Everyday rituals, beautifully simple.",
-    intro: "Find the right towel for your bathroom, washbasin and daily routine.",
-  },
-  Crockery: {
-    title: "Gather around something lovely.",
-    intro:
-      "From your morning cup to a table full of guests. Discover pieces for serving, sipping and sharing.",
-  },
-  Household: {
-    title: "Make everyday feel effortless.",
-    intro: "Practical kitchen helpers, useful storage and thoughtful essentials for your home.",
-  },
-  Electronics: {
-    title: "Electronics",
-    intro: "Electric kettles, juicers, choppers and mixers for everyday kitchen tasks.",
-  },
-};
-const positions: Record<string, number> = { Sheets: 0, Towels: 1, Crockery: 2, Household: 3 };
-let categoryImageRequest: Promise<Record<string, string>> | undefined;
-function useCategoryImages() {
-  const [images, setImages] = useState<Record<string, string>>({});
-  useEffect(() => {
-    let active = true;
-    categoryImageRequest ||= Promise.resolve(
-      supabase.from("categories").select("name,image_url"),
-    ).then(({ data }) =>
-      Object.fromEntries(
-        (data || []).filter((c) => c.image_url).map((c) => [c.name, c.image_url!]),
-      ),
-    );
-    categoryImageRequest
-      .then((images) => {
-        if (active) setImages(images);
-      })
-      .catch(() => {
-        categoryImageRequest = undefined;
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-  return images;
-}
-export function CategoryArtwork({ name, eager = false }: { name: string; eager?: boolean }) {
-  const images = useCategoryImages();
-  const image =
-    images[name] ||
-    (name === "Electronics" ? "/images/storefront/gadgets-category-800.webp" : undefined);
-  if (image)
-    return (
-      <div className="dm-category-custom">
-        <StoreImage src={image} alt={name} loading={eager ? "eager" : "lazy"} />
-      </div>
-    );
-  return (
-    <div className="dm-category-art" role="img" aria-label={`${name} lifestyle collection`}>
-      <img
-        src="/images/storefront/category-editorial.webp"
-        alt=""
-        loading={eager ? "eager" : "lazy"}
-        decoding="async"
-        style={{ left: `-${(positions[name] || 0) * 100}%` }}
-      />
-    </div>
-  );
-}
 export function collectionSubcategories(name: string) {
   const group = taxonomyGroups.find((g) => g.name === name);
   return (group?.subcategories || []).map((sub) => ({
@@ -152,7 +68,7 @@ export function useCollection(name?: string, preview = false) {
   }>({ products: [], loading: true, error: "" });
   const [revision, retry] = useState(0);
   useEffect(() => {
-    if (!scope || (!preview && !collections[scope])) return;
+    if (!scope || (!preview && !taxonomyGroups.some((group) => group.name === scope))) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
     let active = true;
@@ -207,147 +123,109 @@ export function useCollection(name?: string, preview = false) {
     refetch: () => retry((n) => n + 1),
   };
 }
-const subcategoryIcons: Record<string, typeof Utensils> = {
-  "Dinner Sets": Utensils,
-  "Cups & Mugs": Coffee,
-  Glasses: GlassWater,
-  "Jugs & Water Sets": GlassWater,
-  "Serving & Storage": CookingPot,
-  "Serving Dishes": CookingPot,
-  "Jars & Food Storage": Container,
-  "Kitchen Tools": Wrench,
-  "Plastic Kitchen Items": Container,
-  "Cleaning Items": Brush,
-  "Electric Kettles": Zap,
-  "Kitchen Gadgets": Wrench,
-  "Storage & Organizers": Archive,
-  "Cleaning Essentials": Brush,
-  "Home Utility Items": House,
-  "Other Household Items": Package,
-};
-function EmptyCategoryImage({ name, loading }: { name: string; loading: boolean }) {
-  const Icon = subcategoryIcons[name] || Package;
-  return (
-    <div className="dm-subcategory-empty">
-      <Icon size={52} strokeWidth={1} aria-hidden="true" />
-      <p>{loading ? "Loading collection…" : "Coming to the collection"}</p>
-    </div>
-  );
-}
 export function CategoryLanding({
   name,
   products,
   loading,
-  sub,
-  onSubcategory,
+  search,
 }: {
   name: string;
   products: Product[];
   loading: boolean;
-  sub?: string;
-  onSubcategory: (name?: string) => void;
-  isFav: (id: string) => boolean;
-  toggleFav: (p: Product) => void;
+  search: CatalogSearch;
 }) {
-  const images = useCategoryImages();
-  const categories = collectionSubcategories(name).map((s) => {
-    const matching = products.filter((p) => s.matches(p));
-    return {
-      ...s,
-      products: matching,
-      preview: matching.find((p) => p.img && p.in_stock !== false) || matching.find((p) => p.img),
-    };
-  });
-  const browseGroups =
+  const navigate = useNavigate();
+  const mounted = useMounted();
+  const collection = collectionSubcategories(name);
+  const category = name.toLowerCase();
+  const groups =
     name === "Crockery"
-      ? crockeryBrowseGroups.map((group) => ({
-          name: group.name,
-          categories: group.types.flatMap((type) =>
-            categories.filter(
+      ? crockeryBrowseGroups.map(({ name: groupName, types }) => ({
+          name: groupName,
+          types: types.filter((type) =>
+            collection.some(
               (item) =>
-                item.name === type && (loading || item.products.length > 0 || item.name === sub),
+                item.name === type &&
+                (loading || type === search.sub || products.some(item.matches)),
             ),
           ),
         }))
-      : [{ name: "", categories }];
+      : [{ name: "", types: collection.map((item) => item.name) }];
+
+  const typeSearch = (sub?: string) => ({ ...search, category: undefined, sub, page: undefined });
+
   return (
-    <div className="dm-collection">
-      <nav className="dm-collection-nav dm-section" aria-label="Collections">
-        <a href="/">Home</a>
-        {taxonomyGroups.map((g) => (
-          <a
-            key={g.name}
-            href={`/category/${g.name.toLowerCase()}`}
-            aria-current={g.name === name ? "page" : undefined}
-          >
-            {g.name}
-          </a>
-        ))}
+    <div className="dm-section dm-category-summary">
+      <nav aria-label="Breadcrumb" className="dm-catalog-breadcrumb">
+        <Link to="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link to="/shop">Shop</Link>
       </nav>
-      <section className="dm-store-hero dm-category-hero" aria-label={`${name} collection`}>
-        <div className="dm-store-hero-copy">
-          <h1>{name}</h1>
-          <p>{collections[name].intro}</p>
-          <a className="dm-button" href="#shop">
-            Explore collection <ArrowRight size={16} />
-          </a>
-        </div>
-        <CategoryArtwork name={name} eager />
-      </section>
-      <section className="dm-section dm-collection-discover">
-        <div className="dm-section-heading">
-          <div>
-            <h2 className="dm-collection-title">Shop by type</h2>
-          </div>
-          <a className="dm-text-link" href="#shop" onClick={() => onSubcategory(undefined)}>
-            View all <ArrowRight size={16} />
-          </a>
-        </div>
-        <nav aria-label={`${name} subcategories`} className="dm-subcategory-groups">
-          {browseGroups.map(
-            (group) =>
-              group.categories.length > 0 && (
-                <div key={group.name}>
-                  {group.name && <h3 className="dm-subcategory-group-title">{group.name}</h3>}
-                  <div className="dm-subcategory-links">
-                    {group.categories.map((s) => (
-                      <a
-                        key={s.name}
-                        className="dm-category-tile"
-                        href={`/category/${name.toLowerCase()}?sub=${encodeURIComponent(s.name)}#shop`}
-                        aria-current={sub === s.name ? "true" : undefined}
-                        onClick={(e) => {
-                          if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
-                            e.preventDefault();
-                            onSubcategory(s.name);
-                          }
-                        }}
-                      >
-                        {s.preview || images[`${name} / ${s.name}`] ? (
-                          <StoreImage
-                            className="dm-category-tile-media dm-category-tile-product"
-                            src={images[`${name} / ${s.name}`] || s.preview!.img}
-                            alt=""
-                            loading="lazy"
-                            sizes="(max-width: 600px) 120px, 280px"
-                          />
-                        ) : (
-                          <EmptyCategoryImage name={s.name} loading={loading} />
-                        )}
-                        <div className="dm-category-tile-label">
-                          <span>{s.name}</span>
-                          <p className="dm-subcategory-count">
-                            {loading ? "Loading…" : `${s.products.length} products`}
-                          </p>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
+      <h1>{name}</h1>
+      <label className="dm-category-type-picker">
+        Shop by type
+        <select
+          value={search.sub || ""}
+          disabled={!mounted}
+          onChange={(event) =>
+            void navigate({
+              to: "/category/$category",
+              params: { category },
+              search: typeSearch(event.target.value || undefined),
+              resetScroll: false,
+            })
+          }
+        >
+          <option value="">All {name.toLowerCase()}</option>
+          {groups.map(({ name: label, types }) => {
+            const options = types.map((type) => <option key={type}>{type}</option>);
+            return label ? (
+              <optgroup key={label} label={label}>
+                {options}
+              </optgroup>
+            ) : (
+              options
+            );
+          })}
+        </select>
+      </label>
+      <nav aria-label={name + " subcategories"} className="dm-category-types">
+        <Link
+          className="dm-category-type"
+          to="/category/$category"
+          params={{ category }}
+          search={typeSearch()}
+          aria-current={!search.sub ? "true" : undefined}
+          activeOptions={{ exact: true, explicitUndefined: true }}
+          resetScroll={false}
+        >
+          All {name.toLowerCase()}
+        </Link>
+        {groups.map(
+          ({ name: groupName, types }) =>
+            types.length > 0 && (
+              <div className="dm-category-type-group" key={groupName}>
+                {groupName && <h2>{groupName}</h2>}
+                <div className="dm-category-type-links">
+                  {types.map((type) => (
+                    <Link
+                      className="dm-category-type"
+                      key={type}
+                      to="/category/$category"
+                      params={{ category }}
+                      search={typeSearch(type)}
+                      aria-current={search.sub === type ? "true" : undefined}
+                      activeOptions={{ exact: true, explicitUndefined: true }}
+                      resetScroll={false}
+                    >
+                      {type}
+                    </Link>
+                  ))}
                 </div>
-              ),
-          )}
-        </nav>
-      </section>
+              </div>
+            ),
+        )}
+      </nav>
     </div>
   );
 }

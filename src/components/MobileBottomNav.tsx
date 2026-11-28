@@ -5,15 +5,15 @@ import { useOrders } from "@/lib/orders";
 
 type Props = {
   onOpenCart?: () => void;
-  onOpenCategories?: () => void;
 };
 
-export function MobileBottomNav({ onOpenCart, onOpenCategories }: Props) {
+export function MobileBottomNav({ onOpenCart }: Props) {
   const { cartCount } = useCart();
   const { favCount } = useFavourites();
   const { orderCount } = useOrders();
   const location = useLocation();
   const currentPath = location.pathname;
+  const inCategory = currentPath.startsWith("/category/");
 
   return (
     <nav
@@ -23,6 +23,7 @@ export function MobileBottomNav({ onOpenCart, onOpenCategories }: Props) {
       {/* Home */}
       <Link
         to="/"
+        activeOptions={{ exact: true }}
         className={`flex flex-col items-center justify-center gap-1 py-1 px-2.5 rounded-xl transition-all ${
           currentPath === "/" ? "text-black font-semibold" : "text-black/50 hover:text-brand-primary"
         }`}
@@ -31,25 +32,18 @@ export function MobileBottomNav({ onOpenCart, onOpenCategories }: Props) {
         <span className="text-[10px] tracking-tight">Home</span>
       </Link>
 
-      {/* Categories */}
-      {onOpenCategories ? (
-        <button
-          type="button"
-          onClick={onOpenCategories}
-          className="flex flex-col items-center justify-center gap-1 py-1 px-2.5 rounded-xl text-black/50 hover:text-brand-primary transition-all cursor-pointer"
-        >
-          <LayoutGrid size={20} strokeWidth={1.75} />
-          <span className="text-[10px] tracking-tight">Categories</span>
-        </button>
-      ) : (
-        <a
-          href="/#collections"
-          className="flex flex-col items-center justify-center gap-1 py-1 px-2.5 rounded-xl text-black/50 hover:text-brand-primary transition-all"
-        >
-          <LayoutGrid size={20} strokeWidth={1.75} />
-          <span className="text-[10px] tracking-tight">Categories</span>
-        </a>
-      )}
+      <Link
+        to="/shop"
+        activeOptions={{ includeSearch: false }}
+        activeProps={{ className: "text-black font-semibold" }}
+        inactiveProps={inCategory
+          ? { className: "text-black font-semibold", "aria-current": "location" }
+          : { className: "text-black/50 hover:text-brand-primary" }}
+        className="flex flex-col items-center justify-center gap-1 rounded-xl px-2.5 py-1 transition-all"
+      >
+        <LayoutGrid size={20} strokeWidth={1.75} />
+        <span className="text-[10px] tracking-tight">Shop</span>
+      </Link>
 
       {/* Wishlist */}
       <Link

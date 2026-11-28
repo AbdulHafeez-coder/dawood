@@ -23,7 +23,7 @@ export function SiteFooter() {
         </div>
         <div>
           <h2>Explore</h2>
-          <a href="/#shop">Shop all</a>
+          <Link to="/shop">Shop all</Link>
           <Link to="/favorites">Favourites</Link>
           <Link to="/orders">Your orders</Link>
         </div>
@@ -32,6 +32,7 @@ export function SiteFooter() {
           <Link to="/shipping">Shipping & delivery</Link>
           <Link to="/returns">Returns</Link>
           <Link to="/support">Contact & support</Link>
+          <Link to="/support" hash="product-request">Request a product</Link>
           {number && (
             <a href={`https://wa.me/${number}`} target="_blank" rel="noopener noreferrer">
               Chat on WhatsApp

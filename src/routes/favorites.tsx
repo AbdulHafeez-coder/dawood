@@ -50,7 +50,7 @@ function FavoritesPage() {
 
       <div className="px-4 sm:px-6 md:px-8 lg:px-10 pt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link
-          to="/"
+          to="/shop"
           className="dm-text-link inline-flex items-center gap-2 text-sm"
         >
           <ArrowLeft size={16} /> Back to shop
@@ -77,7 +77,7 @@ function FavoritesPage() {
               Browse the edit and tap the heart on any piece to keep it here for later.
             </p>
             <Link
-              to="/"
+              to="/shop"
               className="dm-button mt-2"
               style={{ fontWeight: 500 }}
             >

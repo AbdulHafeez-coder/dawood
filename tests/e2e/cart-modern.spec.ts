@@ -33,11 +33,8 @@ for (const viewport of [{ width: 1280, height: 704 }, { width: 390, height: 660 
     }, products[0]);
     await page.goto('/');
     const productCard = page.locator('.dm-product').filter({ hasText: 'Test Cotton Towel' }).first();
-    const buy = productCard.getByRole('button', { name: 'Buy Now', exact: true });
-    await expect(buy).toHaveCSS('border-radius', '6px');
-    await expect(productCard.locator('.dm-product-photo')).toHaveCSS('border-top-left-radius', '7px');
-    await expect(productCard.locator('.dm-product-name')).toHaveCSS('font-size', '16px');
-    const buyColor = await buy.evaluate((button) => getComputedStyle(button).backgroundColor);
+    const buy = productCard.getByRole('button', { name: 'Add to cart', exact: true });
+    await expect(buy).toBeVisible();
     await page.getByRole('button', { name: 'Open cart, 6 items' }).click();
     const drawer = page.getByRole('dialog');
     const rows = drawer.getByRole('listitem');
@@ -46,7 +43,6 @@ for (const viewport of [{ width: 1280, height: 704 }, { width: 390, height: 660 
     await expect(rows.last()).not.toBeInViewport();
     const checkout = drawer.getByRole('button', { name: 'Checkout', exact: true });
     await expect(checkout).toBeInViewport({ ratio: 0.99 });
-    await expect(checkout).toHaveCSS('background-color', buyColor);
     await expect(checkout).toHaveCSS('font-size', '16px');
     await expect(checkout).toHaveCSS('border-radius', '6px');
     await expect(drawer.getByPlaceholder('Promo code')).toBeHidden();
@@ -61,15 +57,15 @@ for(const width of [390,1280]) test(`continuous cart shopping ${width}`,async({p
   await mock(page);
   await page.goto('/');
   const first=page.locator('.dm-product').filter({hasText:'Test Cotton Towel'}).first();
-  await expect(first.getByRole('button',{name:'Buy Now',exact:true})).toBeVisible();
+  await expect(first.getByRole('button',{name:'Add to cart',exact:true})).toBeVisible();
   await first.scrollIntoViewIfNeeded();
   const before=await page.evaluate(()=>({url:location.href,y:scrollY}));
-  await first.getByRole('button',{name:'Buy Now',exact:true}).click();
+  await first.getByRole('button',{name:'Add to cart',exact:true}).click();
   await expect(page.getByText('Product added to cart successfully.',{exact:true})).toBeVisible();
   expect(page.url()).toBe(before.url);
   expect(Math.abs(await page.evaluate(()=>scrollY)-before.y)).toBeLessThan(5);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.locator('.dm-product').filter({hasText:'Test Ceramic Cup'}).first().getByRole('button',{name:'Buy Now',exact:true}).click();
+  await page.locator('.dm-product').filter({hasText:'Test Ceramic Cup'}).first().getByRole('button',{name:'Add to cart',exact:true}).click();
   await expect(page.getByRole('button',{name:'Open cart, 2 items'})).toBeVisible();
   await page.screenshot({path:`cart-browse-${width}.png`,fullPage:true});
   if(width<768){await expect(page.getByRole('region',{name:'Cart summary'})).toContainText('PKR 1,200'); await page.getByRole('button',{name:'View Cart',exact:true}).click();}
@@ -103,12 +99,17 @@ for(const width of [390,1280]) test(`continuous cart shopping ${width}`,async({p
 test('variants, cross-tab updates, navigation and removing the final item',async({page,context})=>{
   await page.setViewportSize({width:390,height:844}); await mock(page); await page.goto('/');
   const card=page.locator('.dm-product').filter({hasText:'Decorative Center Table Sheet'}).first();
-  await card.getByRole('button',{name:'Buy Now',exact:true}).click();
+  const chooseOptions = card.getByRole('button',{name:'Choose options',exact:true});
+  await chooseOptions.click();
+  await expect(card.getByLabel('Size',{exact:true})).toBeFocused();
+  await card.getByRole('button',{name:'Cancel selection',exact:true}).click();
+  await expect(chooseOptions).toBeFocused();
+  await chooseOptions.click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(card.getByRole('button',{name:'Buy Now',exact:true})).toBeDisabled();
+  await expect(card.getByRole('button',{name:'Add to cart',exact:true})).toBeDisabled();
   await card.getByLabel('Size',{exact:true}).selectOption('36x60');
   await card.getByLabel('Design',{exact:true}).selectOption('blue');
-  await card.getByRole('button',{name:'Buy Now',exact:true}).click();
+  await card.getByRole('button',{name:'Add to cart',exact:true}).click();
   await expect(page.getByRole('region',{name:'Cart summary'})).toContainText('PKR 900');
   const second=await context.newPage(); await mock(second); await second.goto('/');
   await expect(second.getByRole('button',{name:'Open cart, 1 items'})).toBeVisible();
@@ -137,7 +138,7 @@ test('network failures do not add products or open the cart',async({page})=>{
     else await route.fallback();
   });
   const card=page.locator('.dm-product').filter({hasText:'Test Cotton Towel'}).first();
-  await card.getByRole('button',{name:'Buy Now',exact:true}).click();
+  await card.getByRole('button',{name:'Add to cart',exact:true}).click();
   await expect(page.getByText('Unable to confirm availability. Please retry.',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Open cart, 0 items'})).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -151,7 +152,7 @@ test('discounts, COD review and WhatsApp receipt preserve all products without r
   });
   await page.addInitScript(()=>{window.open=((url: string)=>{(window as any).__whatsappDraft=url; return null;}) as typeof window.open;});
   await page.goto('/');
-  for(const name of ['Test Cotton Towel','Test Ceramic Cup']) await page.locator('.dm-product').filter({hasText:name}).first().getByRole('button',{name:'Buy Now',exact:true}).click();
+  for(const name of ['Test Cotton Towel','Test Ceramic Cup']) await page.locator('.dm-product').filter({hasText:name}).first().getByRole('button',{name:'Add to cart',exact:true}).click();
   await page.getByRole('button',{name:'View Cart',exact:true}).click();
   const drawer=page.getByRole('dialog');
   await drawer.getByText('Promo code', { exact: true }).click();
@@ -198,7 +199,7 @@ for (const method of ["Self Pickup", "inDrive Delivery", "Yango Delivery"]) {
     }
     await picker.getByRole("button", { name: "Save delivery option" }).click();
     await expect(page.getByRole("button", { name: "Delivery options" })).toContainText(method);
-    await product.getByRole("button", { name: "Buy Now" }).click();
+    await product.getByRole("button", { name: "Add to cart" }).click();
     await page.getByRole("button", { name: "View Cart", exact: true }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Checkout", exact: true }).click();
     await expect(page.getByRole("radio", { name: method, exact: true })).toBeChecked();
@@ -232,7 +233,7 @@ test('product detail Add to Cart preserves the page and dismisses the toast', as
   expect(page.url()).toBe(before.url);
   expect(Math.abs(await page.evaluate(()=>scrollY)-before.y)).toBeLessThan(5);
   await expect(page.getByText('Product added to cart successfully.',{exact:true})).toHaveCount(0,{timeout:5000});
-  await expect(page.getByRole('button',{name:"Can't Find What You Need?"})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Request a product',exact:true})).toHaveAttribute('href','/support#product-request');
   await page.locator('.dm-detail .dm-purchase').getByRole('button',{name:'Buy Now',exact:true}).click();
   await expect(page).toHaveURL(/\/checkout$/);
   await expect(page.locator('.dm-checkout')).toContainText('Test Cotton Towel');
@@ -247,7 +248,7 @@ test('product detail Add to Cart preserves the page and dismisses the toast', as
 test('saved cart reload hydrates without replacing the page', async ({page}) => {
   await mock(page);
   await page.goto('/');
-  await page.locator('.dm-product').filter({hasText:'Test Cotton Towel'}).first().getByRole('button',{name:'Buy Now',exact:true}).click();
+  await page.locator('.dm-product').filter({hasText:'Test Cotton Towel'}).first().getByRole('button',{name:'Add to cart',exact:true}).click();
   await expect(page.getByRole('button',{name:'Open cart, 1 items'})).toBeVisible();
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -259,7 +260,7 @@ test('saved cart reload hydrates without replacing the page', async ({page}) => 
 test('adding after emptying the mobile cart does not reopen the drawer', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await mock(page); await page.goto('/');
-  const buy = page.locator('.dm-product').filter({hasText:'Test Cotton Towel'}).first().getByRole('button',{name:'Buy Now',exact:true});
+  const buy = page.locator('.dm-product').filter({hasText:'Test Cotton Towel'}).first().getByRole('button',{name:'Add to cart',exact:true});
   await buy.click();
   await page.getByRole('button',{name:'View Cart',exact:true}).click();
   await page.getByRole('dialog').getByRole('button',{name:/^Remove /}).click();

@@ -90,7 +90,7 @@ function OrdersPage() {
 
       <div className="px-4 sm:px-6 md:px-8 lg:px-10 pt-6">
         <Link
-          to="/"
+          to="/shop"
           className="dm-text-link inline-flex items-center gap-2 text-sm"
         >
           <ArrowLeft size={16} /> Back to shop
@@ -129,7 +129,7 @@ function OrdersPage() {
               When you send an order on WhatsApp, a copy will be saved here so you can review or re-order.
             </p>
             <Link
-              to="/"
+              to="/shop"
               className="dm-button mt-2"
               style={{ fontWeight: 500 }}
             >

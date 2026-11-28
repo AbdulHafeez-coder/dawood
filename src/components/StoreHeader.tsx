@@ -24,7 +24,7 @@ export function StoreHeader({
     setMenu(false);
     if (taxonomyGroups.some((g) => g.name === category) && !q) {
       void navigate({ to: "/category/$category", params: { category: category.toLowerCase() } });
-    } else void navigate({ to: "/", search: { category, q }, hash: "shop" });
+    } else void navigate({ to: "/shop", search: { category: category || undefined, q: q.trim() || undefined }, resetScroll: true });
   }
   return (
     <>
@@ -46,7 +46,7 @@ export function StoreHeader({
         </Link>
         <nav className="dm-desktop-nav" aria-label="Main navigation">
           <button onClick={() => setMenu(true)}>Shop by category</button>
-          <a href="/#shop">Shop all</a>
+          <Link to="/shop">Shop all</Link>
         </nav>
         <div className="dm-header-tools">
           <SearchAutocomplete
@@ -83,7 +83,7 @@ export function StoreHeader({
             <SheetDescription>Explore home, kitchen and everyday living.</SheetDescription>
           </SheetHeader>
           <nav className="dm-category-menu" aria-label="Categories">
-            <button onClick={() => browse()}>Shop all products</button>
+            <Link to="/shop" onClick={() => setMenu(false)}>Shop all products</Link>
             {taxonomyGroups.map((c) => (
               <button key={c.name} onClick={() => browse(c.name)}>
                 {c.name}

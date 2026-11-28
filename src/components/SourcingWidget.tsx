@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,10 +9,12 @@ import { useProducts, type Product } from "@/lib/shop";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { SafeImage } from "./ui/SafeImage";
+import { useMounted } from "./skeletons";
 
 type Step = "initial" | "catalog_search" | "specs" | "contact" | "success";
 
 export function SourcingWidget() {
+  const mounted = useMounted();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("initial");
   const [query, setQuery] = useState("");
@@ -43,12 +45,6 @@ export function SourcingWidget() {
     }
     setOpen(v);
   };
-
-  React.useEffect(() => {
-    const handleOpen = () => setOpen(true);
-    document.addEventListener("open-sourcing", handleOpen);
-    return () => document.removeEventListener("open-sourcing", handleOpen);
-  }, []);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -131,18 +127,12 @@ export function SourcingWidget() {
   };
 
   return (
-    <>
-      <div className="dm-sourcing-launcher fixed bottom-6 left-6 z-30">
-        <Button 
-          onClick={() => setOpen(true)}
-          className="rounded-full shadow-xl bg-brand-ink hover:bg-brand-ink/90 text-white flex items-center gap-2 h-12 px-5 transition-transform hover:scale-105"
-        >
-          <Search className="w-5 h-5" />
-          <span className="hidden sm:inline font-medium">Can't Find What You Need?</span>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger asChild>
+        <Button type="button" className="dm-button" disabled={!mounted}>
+          Request a product
         </Button>
-      </div>
-
-      <Dialog open={open} onOpenChange={handleOpenChange}>
+      </DialogTrigger>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Need Something Special?</DialogTitle>
@@ -313,7 +303,6 @@ export function SourcingWidget() {
             )}
           </div>
         </DialogContent>
-      </Dialog>
-    </>
+    </Dialog>
   );
 }

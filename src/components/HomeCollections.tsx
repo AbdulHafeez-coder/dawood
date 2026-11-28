@@ -28,7 +28,7 @@ export function HomeCollections({
         <div className="dm-store-hero-copy">
           <h1 id="home-hero-title">Make yourself at home.</h1>
           <p>From wallpaper and soft towels to tableware and everyday kitchen essentials.</p>
-          <a className="dm-button" href="#shop">Shop all products <ArrowRight size={17} aria-hidden="true" /></a>
+          <Link className="dm-button" to="/shop">Shop all products <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
         <picture className="dm-home-hero-photo">
           <img
@@ -42,7 +42,7 @@ export function HomeCollections({
           />
         </picture>
       </section>
-      <section className="dm-section dm-home-categories" aria-labelledby="home-categories-title">
+      <section id="collections" className="dm-section dm-home-categories" aria-labelledby="home-categories-title">
         <h2 id="home-categories-title">Shop by category</h2>
         <nav aria-label="Shop by category">
           {taxonomyGroups.map(({ name }) => {

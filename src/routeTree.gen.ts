@@ -15,6 +15,7 @@ import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as ReturnsRouteImport } from './routes/returns'
 import { Route as ShippingRouteImport } from './routes/shipping'
+import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TrackRequestRouteImport } from './routes/track-request'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -51,6 +52,11 @@ const ReturnsRoute = ReturnsRouteImport.update({
 const ShippingRoute = ShippingRouteImport.update({
   id: '/shipping',
   path: '/shipping',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportRoute = SupportRouteImport.update({
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/orders': typeof OrdersRoute
   '/returns': typeof ReturnsRoute
   '/shipping': typeof ShippingRoute
+  '/shop': typeof ShopRoute
   '/support': typeof SupportRoute
   '/track-request': typeof TrackRequestRoute
   '/admin/$': typeof AdminSplatRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/orders': typeof OrdersRoute
   '/returns': typeof ReturnsRoute
   '/shipping': typeof ShippingRoute
+  '/shop': typeof ShopRoute
   '/support': typeof SupportRoute
   '/track-request': typeof TrackRequestRoute
   '/admin/$': typeof AdminSplatRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/orders': typeof OrdersRoute
   '/returns': typeof ReturnsRoute
   '/shipping': typeof ShippingRoute
+  '/shop': typeof ShopRoute
   '/support': typeof SupportRoute
   '/track-request': typeof TrackRequestRoute
   '/admin/$': typeof AdminSplatRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/returns'
     | '/shipping'
+    | '/shop'
     | '/support'
     | '/track-request'
     | '/admin/$'
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/returns'
     | '/shipping'
+    | '/shop'
     | '/support'
     | '/track-request'
     | '/admin/$'
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/returns'
     | '/shipping'
+    | '/shop'
     | '/support'
     | '/track-request'
     | '/admin/$'
@@ -190,6 +202,7 @@ export interface RootRouteChildren {
   OrdersRoute: typeof OrdersRoute
   ReturnsRoute: typeof ReturnsRoute
   ShippingRoute: typeof ShippingRoute
+  ShopRoute: typeof ShopRoute
   SupportRoute: typeof SupportRoute
   TrackRequestRoute: typeof TrackRequestRoute
   AdminSplatRoute: typeof AdminSplatRoute
@@ -241,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/shipping'
       fullPath: '/shipping'
       preLoaderRoute: typeof ShippingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support': {
@@ -302,6 +322,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrdersRoute: OrdersRoute,
   ReturnsRoute: ReturnsRoute,
   ShippingRoute: ShippingRoute,
+  ShopRoute: ShopRoute,
   SupportRoute: SupportRoute,
   TrackRequestRoute: TrackRequestRoute,
   AdminSplatRoute: AdminSplatRoute,
