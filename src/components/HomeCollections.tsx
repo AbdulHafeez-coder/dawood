@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { collectionPreview, useCollection } from "@/components/CategoryLanding";
 import { ProductCard } from "@/components/ProductCard";
@@ -23,16 +24,39 @@ export function HomeCollections({
 
   return (
     <>
-      <div className="dm-section dm-home-collections-intro">
-        <h1>Shop by category</h1>
-        <nav aria-label="Jump to a collection">
-          {taxonomyGroups.map(({ name }) => (
-            <a key={name} href={`#browse-${name.toLowerCase()}`}>
-              {name}
-            </a>
-          ))}
+      <section className="dm-home-hero" aria-labelledby="home-hero-title">
+        <div className="dm-home-hero-copy">
+          <h1 id="home-hero-title">Make yourself at home.</h1>
+          <p>From wallpaper and soft towels to tableware and everyday kitchen essentials.</p>
+          <a className="dm-button" href="#shop">Shop all products <ArrowRight size={17} aria-hidden="true" /></a>
+        </div>
+        <picture className="dm-home-hero-photo">
+          <img
+            src="/images/storefront/banners/home-hero-1200.webp"
+            srcSet="/images/storefront/banners/home-hero-640.webp 640w, /images/storefront/banners/home-hero-1200.webp 1200w"
+            sizes="(max-width: 767px) 92vw, (max-width: 1600px) 51vw, 815px"
+            width={1200}
+            height={800}
+            alt=""
+            fetchPriority="high"
+          />
+        </picture>
+      </section>
+      <section className="dm-section dm-home-categories" aria-labelledby="home-categories-title">
+        <h2 id="home-categories-title">Shop by category</h2>
+        <nav aria-label="Shop by category">
+          {taxonomyGroups.map(({ name }) => {
+            const key = name.toLowerCase();
+            return (
+              <Link key={name} to="/category/$category" params={{ category: key }} className="dm-home-category">
+                <img src={`/images/storefront/banners/promo-${key}.webp`}
+                  alt="" width={1260} height={840} loading="lazy" decoding="async" />
+                <span>{name} <ArrowRight size={14} aria-hidden="true" /></span>
+              </Link>
+            );
+          })}
         </nav>
-      </div>
+      </section>
       {error ? (
         <div role="alert" className="dm-section dm-empty">
           {error}
@@ -41,7 +65,7 @@ export function HomeCollections({
           </button>
         </div>
       ) : (
-        taxonomyGroups.map(({ name }, index) => {
+        taxonomyGroups.map(({ name }) => {
           const key = name.toLowerCase();
           const featured = collectionPreview(products, name);
           return (
@@ -51,25 +75,14 @@ export function HomeCollections({
               className="dm-section dm-home-collection"
               aria-labelledby={`heading-${key}`}
             >
-              <div className="dm-home-collection-banner" data-category={key}>
-                <div className="dm-home-banner-copy">
+              <div className="dm-home-collection-heading">
+                <div>
                   <h2 id={`heading-${key}`}>{name}</h2>
                   <p>{bannerCopy[name]}</p>
-                  <Link to="/category/$category" params={{ category: key }}>
-                    Shop {name}
-                  </Link>
                 </div>
-                <div className="dm-home-banner-art">
-                  <img
-                    src={`/images/storefront/banners/promo-${key}.webp`}
-                    alt=""
-                    width={1260}
-                    height={840}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    decoding="async"
-                  />
-                </div>
+                <Link to="/category/$category" params={{ category: key }}>
+                  Shop {name} <ArrowRight size={15} aria-hidden="true" />
+                </Link>
               </div>
               {loading ? (
                 <div

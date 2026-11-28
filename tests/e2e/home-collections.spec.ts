@@ -38,6 +38,14 @@ test("home shows five shoppable collections with five electronics products", asy
     });
   });
   await page.goto("/");
+  const hero = page.getByRole("region", { name: "Make yourself at home." });
+  await expect(hero.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect.poll(() => hero.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await hero.getByRole("link", { name: "Shop all products" }).click();
+  await expect(page).toHaveURL(/#shop$/);
+  await expect(page.locator("#shop")).toBeInViewport();
+  const categories = page.getByRole("navigation", { name: "Shop by category" });
+  await expect(categories.getByRole("link")).toHaveCount(5);
   for (const [category, product] of [
     ["Sheets", "Dining Table Sheet"],
     ["Towels", "Cotton Bath Towel"],
@@ -46,25 +54,14 @@ test("home shows five shoppable collections with five electronics products", asy
     ["Electronics", "Electric Kettle"],
   ]) {
     const collection = page.getByRole("region", { name: category, exact: true });
-    const banner = collection.locator(".dm-home-collection-banner");
-    await expect(banner.getByRole("link", { name: `Shop ${category}` })).toHaveAttribute(
+    await expect(collection.getByRole("link", { name: `Shop ${category}` })).toHaveAttribute(
       "href",
       `/category/${category.toLowerCase()}`,
     );
-    const art = banner.locator("img");
-    await art.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => art.evaluate((image: HTMLImageElement) => image.naturalWidth))
-      .toBeGreaterThan(0);
-    await expect
-      .poll(() =>
-        banner.evaluate((element) => {
-          const frame = element.getBoundingClientRect();
-          const image = element.querySelector("img")!.getBoundingClientRect();
-          return Math.abs(frame.width - image.width) + Math.abs(frame.left - image.left);
-        }),
-      )
-      .toBeLessThan(2);
+    const categoryCard = categories.getByRole("link", { name: category, exact: true });
+    await expect(categoryCard).toHaveAttribute("href", `/category/${category.toLowerCase()}`);
+    await categoryCard.scrollIntoViewIfNeeded();
+    await expect.poll(() => categoryCard.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(collection.getByRole("link", { name: product, exact: true }).last()).toBeVisible();
     await expect(collection.getByRole("button", { name: "Buy Now" }).first()).toBeVisible();
   }
@@ -79,7 +76,7 @@ test("home shows five shoppable collections with five electronics products", asy
   await electronics.locator(".dm-product").last().scrollIntoViewIfNeeded();
   await expect(electronics.locator(".dm-product").last()).toBeInViewport();
 
-  await electronics.getByRole("link", { name: "Shop Electronics" }).click();
+  await categories.getByRole("link", { name: "Electronics" }).click();
   await expect(page).toHaveURL(/\/category\/electronics/);
   await expect(page.getByRole("heading", { name: "Electronics", level: 1 })).toBeVisible();
   await expect(page.locator("#shop .dm-product")).toHaveCount(6);
