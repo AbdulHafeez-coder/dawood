@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useProducts, type Product } from "@/lib/shop";
-import { formatPKR } from "@/lib/format";
+import { useEffect, useRef } from "react";
+import { canPurchase } from "@/lib/product-availability";
 
 const packages = [
   { id: "fabric-wallpaper-1-sheet", label: "5 × 10 ft wall", sheets: 1 },
@@ -23,35 +24,51 @@ export function isWallpaperPackage(id: string) {
   return [...packages, ...chinaPackages].some((pack) => pack.id === id);
 }
 
-export function WallpaperPackages({ product }: { product: Product }) {
+export function WallpaperSizePicker({ product }: { product: Product }) {
   const availablePackages = product.id.startsWith("china-") ? chinaPackages : packages;
   const { products } = useProducts({ ids: availablePackages.map((pack) => pack.id), pageSize: availablePackages.length });
-  const catalog = [product, ...products];
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const row = rowRef.current;
+    const selected = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!row || !selected) return;
+    if (selected.offsetLeft < row.scrollLeft) row.scrollLeft = selected.offsetLeft;
+    const right = selected.offsetLeft + selected.offsetWidth;
+    if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth;
+  }, [product.id, products.length]);
+
   return (
-    <section aria-label="Wallpaper wall-size packages" style={{ marginBlock: 24 }}>
-      <h2 style={{ fontSize: 18, marginBottom: 8 }}>Choose your wall size · دیوار کا سائز</h2>
-      <p style={{ fontSize: 13, marginBottom: 12 }}>Each sheet is 5 × 10 ft. Half-wall sheets cover 10 ft horizontally at 5 ft high; check pattern direction before fitting. / ہر شیٹ 5 × 10 فٹ؛ ہاف وال کی اونچائی 5 فٹ ہے۔</p>
-      <div style={{ display: "grid", gap: 8 }}>
+    <fieldset className="dm-wall-size">
+      <legend>Wall size · دیوار کا سائز</legend>
+      <div className="dm-wall-size-row" ref={rowRef}>
         {availablePackages.map((pack) => {
-          const item = catalog.find((p) => p.id === pack.id && p.is_active !== false);
+          const current = pack.id === product.id;
+          const item = current ? product : products.find((p) => p.id === pack.id);
           if (!item) return null;
           return (
             <Link key={pack.id} to="/product/$id" params={{ id: item.slug || item.id }}
-              aria-current={product.id === pack.id ? "page" : undefined}
-              style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: 12,
-                border: `1px solid ${product.id === pack.id ? "#65705b" : "#deded6"}`, borderRadius: 6,
-                background: product.id === pack.id ? "#f3f0e9" : "transparent", fontSize: 13 }}>
-              <span>{pack.label}<small style={{ display: "block" }}>{pack.sheets} sheet{pack.sheets > 1 ? "s" : ""}</small></span>
-              <strong>{formatPKR(item.price)}</strong>
+              resetScroll={false} aria-current={current ? "page" : undefined} className="dm-wall-size-option">
+              <span>{pack.label}</span>
+              <small>{pack.sheets} {pack.sheets === 1 ? "sheet" : "sheets"}{canPurchase(item) ? "" : " · Sold out"}</small>
             </Link>
           );
         })}
       </div>
-      <p style={{ fontSize: 12, lineHeight: 1.6, marginTop: 12 }}>Coverage before trimming and pattern matching. Uneven walls may need extra material. Room package covers four walls, not the ceiling. / کٹنگ اور ڈیزائن ملانے کے لیے اضافی شیٹ لگ سکتی ہے۔</p>
-      <p style={{ marginTop: 16 }}>Glue sold separately · گلو الگ خریدیں</p>
-      <div style={{ display: "flex", gap: 18, marginTop: 8 }}>
-        <Link to="/product/$id" params={{ id: "wallpaper-glue-500g" }} style={{ textDecoration: "underline" }}>Wallpaper glue · 500g</Link>
-        <Link to="/product/$id" params={{ id: "wallpaper-glue-1kg" }} style={{ textDecoration: "underline" }}>Wallpaper glue · 1kg</Link>
+    </fieldset>
+  );
+}
+
+export function WallpaperPackageInfo() {
+  return (
+    <section aria-label="Wallpaper coverage and glue" className="dm-wallpaper-coverage">
+      <h2>Coverage &amp; glue</h2>
+      <p>Each sheet is 5 × 10 ft. Half-wall sheets cover 10 ft horizontally at 5 ft high; check pattern direction before fitting. / ہر شیٹ 5 × 10 فٹ؛ ہاف وال کی اونچائی 5 فٹ ہے۔</p>
+      <p>Coverage before trimming and pattern matching. Uneven walls may need extra material. Room package covers four walls, excluding the ceiling. / کٹنگ اور ڈیزائن ملانے کے لیے اضافی شیٹ لگ سکتی ہے۔</p>
+      <p>Glue sold separately · گلو الگ خریدیں</p>
+      <div className="dm-wallpaper-glue">
+        <Link to="/product/$id" params={{ id: "wallpaper-glue-500g" }}>Wallpaper glue · 500g</Link>
+        <Link to="/product/$id" params={{ id: "wallpaper-glue-1kg" }}>Wallpaper glue · 1kg</Link>
       </div>
     </section>
   );

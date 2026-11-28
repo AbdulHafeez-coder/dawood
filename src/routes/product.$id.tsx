@@ -13,7 +13,7 @@ import { formatPKR } from "@/lib/format";
 import { toast } from "sonner";
 import { StoreHeader } from "@/components/StoreHeader";
 import { ProductGallery } from "@/components/ProductGallery";
-import { WallpaperPackages, isWallpaperPackage } from "@/components/WallpaperPackages";
+import { WallpaperSizePicker, WallpaperPackageInfo, isWallpaperPackage } from "@/components/WallpaperPackages";
 import { WallpaperInstallations, hasWallpaperInstallations } from "@/components/WallpaperInstallations";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ProductCard } from "@/components/ProductCard";
@@ -161,6 +161,7 @@ function ProductPage() {
                 <del>{formatPKR(p.original_price)}</del>
               ) : null}
             </div>
+            {isWallpaperPackage(p.id) && <WallpaperSizePicker product={p} />}
             <div ref={optionsRef} className="dm-product-options">
             <>{linked && <label>Sheet size <select value={variant ? size : ""} onChange={e => { setSize(e.target.value); setQty(1); }}><option value="" disabled>Choose size</option>{sizes.map(row => <option key={row.size} value={row.size} disabled={row.available < 1}>{row.size.replace("x"," × ")} inches{row.available < 1 ? " — Sold out" : ""}</option>)}</select></label>}</>
             {decorative && <fieldset style={{border:0,padding:0,margin:'16px 0'}}><legend>Choose your design / ڈیزائن منتخب کریں</legend><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{sheetDesigns.map((d,i) => <button key={d.id} type="button" aria-pressed={designId === d.id} onClick={() => setDesignId(d.id)} style={{width:82,padding:4,border:designId === d.id ? '2px solid #49735b' : '1px solid #ddd',borderRadius:8}}><img src={p.gallery[i] || d.image} alt={d.label} loading="lazy" style={{width:'100%',aspectRatio:'1',objectFit:'cover'}}/><span>{d.label}</span></button>)}</div><p>36 × 60 inches / 3 × 5 feet · One sheet</p></fieldset>}
@@ -193,7 +194,7 @@ function ProductPage() {
           </TabsList>
           <TabsContent value="details" className="dm-information-panel">
             {details.length > 0 ? <ul>{details.map((d, i) => <li key={i}>{d}</li>)}</ul> : <p>Contact us for more product information.</p>}
-            {isWallpaperPackage(p.id) && <WallpaperPackages product={p} />}
+            {isWallpaperPackage(p.id) && <WallpaperPackageInfo />}
           </TabsContent>
           <TabsContent value="delivery" className="dm-information-panel">
             <p>View our <Link to="/shipping">delivery information</Link> and{' '}

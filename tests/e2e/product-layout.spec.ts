@@ -80,3 +80,55 @@ test("fixed purchase bar guides customers to an available sheet size", async ({ 
   await dock.getByRole("button", { name: /View Cart/ }).click();
   await expect(page.getByRole("dialog")).toContainText("45x90 inches");
 });
+
+test("wall-size changes select the matching stock, cart item and checkout item", async ({ page, context }) => {
+  const larger = { ...product, id: "fabric-wallpaper-4-sheets", slug: "fabric-wallpaper-4-sheets",
+    name: "Larger wall package", price: 4800 };
+  const sold = { ...product, id: "fabric-wallpaper-2-sheets", slug: "fabric-wallpaper-2-sheets",
+    name: "Sold-out wall package", price: 2800, in_stock: false };
+  const items = [product, larger, sold];
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/rest/v1/**", (route) => {
+    if (route.request().method() !== "GET") throw new Error("No backend writes in layout tests");
+    const url = new URL(route.request().url());
+    const filter = url.searchParams.get("id") ?? url.searchParams.get("slug");
+    const matches = url.pathname.endsWith("/products")
+      ? items.filter(item => !filter || filter.includes(item.id))
+      : [];
+    const single = route.request().headers().accept?.includes("vnd.pgrst.object");
+    return route.fulfill({ json: single ? matches[0] ?? null : matches,
+      headers: { "content-range": matches.length ? "0-2/3" : "*/0" } });
+  });
+  await context.route("https://wa.me/**", route => route.fulfill({ body: "WhatsApp test destination" }));
+  await page.goto("/");
+  await page.locator(".dm-product-name").getByText(product.name, { exact: true }).first().click();
+  const picker = page.getByRole("group", { name: /Wall size/ });
+  const title = page.getByRole("heading", { level: 1 });
+  await picker.getByRole("link", { name: /10 × 10 ft wall.*Sold out/i }).click();
+  await expect(title).toHaveText(sold.name);
+  await expect(page.locator(".dm-availability")).toHaveText("Out of stock");
+  await expect(page.locator(".dm-detail .dm-purchase").getByRole("button", { name: "Out of stock" })).toBeDisabled();
+  const largerSize = picker.getByRole("link", { name: /Up to 20 × 10 ft wall/ });
+  await largerSize.click();
+  await expect(title).toHaveText(larger.name);
+  await expect(largerSize).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".dm-detail-copy .dm-price")).toContainText("PKR 4,800");
+  await expect(page.locator(".dm-availability")).toHaveText("In stock");
+  const chat = page.locator(".dm-product-contact").getByRole("link", { name: "Chat on WhatsApp" });
+  const popup = page.waitForEvent("popup");
+  await chat.click();
+  const whatsapp = await popup;
+  await expect(whatsapp).toHaveURL(/^https:\/\/wa\.me\/\d+\/?$/);
+  await whatsapp.close();
+  const controls = page.locator(".dm-detail .dm-purchase");
+  await controls.getByRole("button", { name: "Add to Cart" }).click();
+  await expect(page.getByText("Product added to cart successfully.")).toBeVisible();
+  await expect(title).toHaveText(larger.name);
+  await page.getByRole("button", { name: /Open cart/ }).click();
+  await expect(page.getByRole("dialog")).toContainText(larger.name);
+  await page.getByRole("button", { name: "Continue Shopping", exact: true }).click();
+  await controls.getByRole("button", { name: "Buy Now" }).click();
+  await expect(page).toHaveURL(/\/checkout$/);
+  await expect(page.locator(".dm-checkout")).toContainText(larger.name);
+  await expect(page.locator(".dm-checkout")).toContainText("Qty: 2");
+});
